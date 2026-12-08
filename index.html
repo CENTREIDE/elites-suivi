@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Élites Suivi — Institut des Élites de Mayotte</title>
+<meta name="claude:search" content="Application de suivi de formation, façon Pronote : les apprenants s'inscrivent, le formateur valide, puis chacun voit ses notes par module, sa moyenne et les compétences validées. Les formateurs saisissent les notes, valident les compétences dans une grille et publient annonces et supports. Plusieurs formateurs peuvent avoir leur propre espace.">
+<style>
+:root{--navy:#1F3864;--blue:#2E75B6;--green:#217346;--bg:#F4F6FA;--card:#fff;--line:#E2E6EE;--txt:#1d2433;--mut:#6B7385;
+--ok:#1E8E4E;--okb:#DDF3E6;--mid:#B26B00;--midb:#FFF1D6;--ko:#C0392B;--kob:#FBE3E0;--nil:#EEF0F4}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:15px}
+button,input,select,textarea{font:inherit}
+header{background:var(--navy);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header .logo{font-weight:800;letter-spacing:.3px;font-size:17px}
+header .logo small{display:block;font-weight:400;opacity:.75;font-size:11px;letter-spacing:.5px}
+header .sp{flex:1}
+header select{background:#2B4A80;color:#fff;border:1px solid #4767A0;border-radius:8px;padding:6px 8px;max-width:260px}
+header .who{font-size:13px;opacity:.9;text-align:right}
+.demo{background:#FFF4D6;color:#6B4E00;padding:8px 18px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #F0DCA0}
+.demo select{padding:4px 6px;border-radius:6px;border:1px solid #D9C27A;background:#fff}
+nav{display:flex;gap:4px;padding:10px 18px 0;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#fff}
+nav button{border:0;background:none;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;color:var(--mut);font-weight:600}
+nav button.on{color:var(--navy);border-color:var(--green)}
+nav .pill{background:var(--ko);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:5px}
+main{max-width:1150px;margin:0 auto;padding:20px 18px 60px}
+h1{font-size:22px;margin:0 0 4px;color:var(--navy)} h2{font-size:17px;margin:22px 0 10px;color:var(--navy)} h3{font-size:15px;margin:14px 0 8px}
+.mut{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi .v{font-size:28px;font-weight:800;color:var(--navy);margin-top:4px}
+.kpi .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600;color:var(--navy)}
+.btn:hover{background:#F0F3F9}
+.btn.p{background:var(--green);border-color:var(--green);color:#fff}.btn.p:hover{background:#1A5C38}
+.btn.d{color:var(--ko)} .btn.s{padding:4px 9px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px;color:#3A4254}
+input[type=text],input[type=email],input[type=password],input[type=tel],input[type=number],input[type=date],input[type=url],select,textarea{width:100%;padding:9px 10px;border:1px solid #CCD3DF;border-radius:8px;background:#fff}
+textarea{min-height:80px;resize:vertical}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);background:#FAFBFD}
+tr.click{cursor:pointer} tr.click:hover td{background:#F5F8FD}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700}
+.t-acquis{background:var(--okb);color:var(--ok)}.t-en_cours{background:var(--midb);color:var(--mid)}.t-non_acquis{background:var(--kob);color:var(--ko)}.t-non_evalue{background:var(--nil);color:var(--mut)}
+.note{font-weight:800}.n-ok{color:var(--ok)}.n-mid{color:var(--mid)}.n-ko{color:var(--ko)}
+.bar{height:9px;background:var(--nil);border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--green)}
+.auth{max-width:440px;margin:40px auto}
+.tabs2{display:flex;gap:6px;margin-bottom:12px}.tabs2 button{flex:1;padding:10px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;font-weight:700;color:var(--mut)}.tabs2 button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.msg{padding:10px 12px;border-radius:8px;margin:10px 0;font-size:14px}.msg.e{background:var(--kob);color:#7A1E14}.msg.o{background:var(--okb);color:#145A31}.msg.i{background:#E6EEF9;color:#1F3864}
+.mx td.c{text-align:center;cursor:pointer;font-weight:800;font-size:12px;min-width:42px;user-select:none;border-left:1px solid var(--line)}
+.mx td.c.acquis{background:var(--okb);color:var(--ok)}.mx td.c.en_cours{background:var(--midb);color:var(--mid)}.mx td.c.non_acquis{background:var(--kob);color:var(--ko)}.mx td.c.non_evalue{color:#B5BBC8}
+.mx th.v{writing-mode:vertical-rl;transform:rotate(180deg);height:80px;font-size:11px;text-align:left;border-left:1px solid var(--line)}
+.mx td:first-child,.mx th:first-child{position:sticky;left:0;background:#fff;z-index:1;white-space:nowrap}
+.pub{border-left:4px solid var(--blue)}.pub.support{border-color:var(--green)}.pub.lien{border-color:#8E44AD}
+.pub .meta{font-size:12px;color:var(--mut);margin-bottom:6px}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.sticky-save{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px;display:flex;gap:10px;justify-content:flex-end;margin-top:10px;border-radius:0 0 10px 10px}
+.modal-bg{position:fixed;inset:0;background:rgba(20,30,50,.45);display:flex;align-items:flex-start;justify-content:center;z-index:20;padding:40px 14px;overflow:auto}
+.modal{background:#fff;border-radius:14px;max-width:880px;width:100%;padding:20px}
+@media (max-width:640px){main{padding:14px 10px 60px}nav button{padding:9px 9px;font-size:14px}.kpi .v{font-size:23px}}
+</style>
+</head>
+<body>
+<div id="app"><div class="empty">Chargement…</div></div>
+<script>
+"use strict";
+/* =================================================================
+   CONFIGURATION — à remplir après avoir créé le projet Supabase
+   (Supabase › Project Settings › API). Laisser vide = MODE DÉMO.
+   ================================================================= */
+const CONFIG = {
+  SUPABASE_URL: "https://kdxbxrwbcfnuiftxaeus.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_eZp36yy1Z9lv8zY5B8RGGg_HIxOnGIL",
+  NOM_ORGANISME: "Institut des Élites de Mayotte",
+  // Domaine technique des identifiants créés par le formateur (aucun e-mail n'y est envoyé)
+  DOMAINE_IDENTIFIANTS: "apprenants.centre-ide.yt",
+};
+const versEmail = (x) => { x = String(x || "").trim().toLowerCase(); return x.includes("@") ? x : x + "@" + CONFIG.DOMAINE_IDENTIFIANTS; };
+const identifiantDe = (email) => String(email || "").endsWith("@" + CONFIG.DOMAINE_IDENTIFIANTS) ? email.split("@")[0] : email;
+const DEMO = !CONFIG.SUPABASE_URL;
+const AGAE = [["1","C.1.1.1","Organiser les procédures fonctionnelles et administratives du service"],["1","C.1.1.2","Définir des améliorations des procédures du service"],["1","C.1.2.1","Gérer l'agenda du service"],["1","C.1.2.2","Préparer les réunions internes et externes"],["1","C.1.2.3","Organiser la mise en œuvre des réunions"],["1","C.1.2.4","Organiser les déplacements professionnels en France et à l'étranger"],["1","C.1.3.1","Opérer les achats généraux"],["1","C.1.4.1","Élaborer ou participer à l'élaboration d'outils de pilotage"],["1","C.1.5.1","Conduire des recherches documentaires"],["1","C.1.5.2","Formaliser des documents professionnels numériques"],["2","C.2.1.1","Suivre les évolutions du droit social et du droit du travail"],["2","C.2.2.1","Formaliser les documents d'embauche et de départ des salariés"],["2","C.2.2.2","Gérer les dossiers individuels des salariés"],["2","C.2.3.1","Opérer le suivi des salariés, notamment en télétravail ou en situation de handicap"],["2","C.2.4.1","Administrer les données sur les temps de travail des salariés"],["2","C.2.5.1","Assurer le bon fonctionnement du CSE"],["2","C.2.5.2","Diffuser l'information sociale"],["3","C.3.1.1","Établir les factures clients"],["3","C.3.1.2","Suivre les paiements des clients"],["3","C.3.1.3","Traiter les factures des fournisseurs"],["3","C.3.2.1","Enregistrer les opérations comptables dans un logiciel"],["3","C.3.2.2","Effectuer le rapprochement bancaire"],["3","C.3.3.1","Déclarer la TVA"],["3","C.3.4.1","Préparer les données du bilan et du compte de résultat"],["3","C.3.4.2","Contribuer au budget prévisionnel"],["4","C.4.1.1","Réaliser l'accueil commercial physique, téléphonique et numérique"],["4","C.4.2.1","Prospecter de nouveaux clients à distance"],["4","C.4.3.1","Faire l'interface avec l'équipe commerciale"],["4","C.4.3.2","Rédiger des propositions commerciales"],["4","C.4.4.1","Assurer le suivi des clients"],["4","C.4.4.2","Traiter les données de suivi de l'activité commerciale"],["4","C.4.5.1","Produire le reporting de l'activité commerciale"]];
+const NIVEAUX = { non_evalue: "Non évalué", non_acquis: "Non acquis", en_cours: "En cours", acquis: "Acquis" };
+const COURT = { non_evalue: "—", non_acquis: "NA", en_cours: "EC", acquis: "A" };
+const CYCLE = ["non_evalue", "en_cours", "acquis", "non_acquis"];
+const BLOCS_AGAE = { "1": "Bloc 1 — Fonctionnement interne", "2": "Bloc 2 — Suivi du personnel", "3": "Bloc 3 — Comptabilité et budget", "4": "Bloc 4 — Développement commercial" };
+
+/* ---------- petits outils ---------- */
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "class") el.className = v;
+    else if (k === "value") el.value = v;
+    else if (k === "checked") el.checked = !!v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(9)) { if (c == null || c === false) continue; el.append(c instanceof Node ? c : document.createTextNode(String(c))); }
+  return el;
+}
+const $app = () => document.getElementById("app");
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : "id-" + Math.random().toString(36).slice(2) + Date.now());
+const fmt = (n, d = 2) => n == null || isNaN(n) ? "—" : Number(n).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (n) => n == null ? "—" : Math.round(n * 100) + " %";
+const dateFr = (d) => d ? new Date(d).toLocaleDateString("fr-FR") : "";
+const nomComplet = (p) => p ? `${(p.nom || "").toUpperCase()} ${p.prenom || ""}`.trim() || p.email : "Inconnu";
+const classeNote = (v) => v == null ? "" : v >= 12 ? "n-ok" : v >= 10 ? "n-mid" : "n-ko";
+const okUrl = (u) => typeof u === "string" && u.startsWith("https://");
+function traduire(m) {
+  const t = String(m || "");
+  if (/Invalid login credentials/i.test(t)) return "E-mail ou mot de passe incorrect.";
+  if (/Email not confirmed/i.test(t)) return "Adresse e-mail pas encore confirmée : ouvrez le lien reçu par e-mail.";
+  if (/already registered|already been registered/i.test(t)) return "Un compte existe déjà avec cet e-mail.";
+  if (/Password should be at least/i.test(t)) return "Le mot de passe doit faire au moins 6 caractères.";
+  if (/row-level security|permission denied/i.test(t)) return "Action non autorisée pour votre compte.";
+  if (/rate limit/i.test(t)) return "Trop de tentatives, réessayez dans quelques minutes.";
+  return t;
+}
+
+/* =================================================================
+   ACCÈS AUX DONNÉES — Supabase
+   ================================================================= */
+function apiSupabase(sb, createClient) {
+  let me = null;
+  const T = async (p) => { const { data, error } = await p; if (error) throw new Error(traduire(error.message)); return data; };
+  const inn = (q, col, ids) => ids.length ? q.in(col, ids) : null;
+  return {
+    async session() { const { data } = await sb.auth.getSession(); me = data.session?.user?.id || null; return me; },
+    moi: () => me,
+    async connexion(email, pw) { const d = await T(sb.auth.signInWithPassword({ email: versEmail(email), password: pw })); me = d.user.id; },
+    async doitChangerMdp() { const { data } = await sb.auth.getUser(); return !!data.user?.user_metadata?.mdp_provisoire; },
+    async creerCompteApprenant(c) {
+      const tmp = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "tmp-" + Math.random() } });
+      const d = await T(tmp.auth.signUp({ email: versEmail(c.identifiant), password: c.password, options: { data: { nom: c.nom, prenom: c.prenom, telephone: "", role: "apprenant", formation_id: c.formation_id, mdp_provisoire: true } } }));
+      if (!d.user || (d.user.identities && d.user.identities.length === 0)) throw new Error("L'identifiant " + c.identifiant + " existe déjà.");
+      if (!d.session) throw new Error("Désactivez « Confirm email » dans Supabase (Authentication › Sign In / Providers), puis recommencez.");
+      await tmp.auth.signOut().catch(() => { });
+      await T(sb.from("membres").update({ statut: "valide" }).eq("formation_id", c.formation_id).eq("user_id", d.user.id));
+      return d.user.id;
+    },
+    async inscription(f) {
+      const d = await T(sb.auth.signUp({ email: f.email, password: f.password, options: { emailRedirectTo: location.href.split("#")[0],
+        data: { nom: f.nom, prenom: f.prenom, telephone: f.telephone, role: f.role, formation_id: f.formation_id || "" } } }));
+      me = d.session ? d.user.id : null; return { connecte: !!d.session };
+    },
+    async deconnexion() { await sb.auth.signOut(); me = null; },
+    async oubli(email) { await T(sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split("#")[0] })); },
+    async changerMdp(pw) { await T(sb.auth.updateUser({ password: pw, data: { mdp_provisoire: false } })); },
+    async monProfil() { return T(sb.from("profils").select("*").eq("id", me).single()); },
+    async majProfil(id, f) { await T(sb.from("profils").update(f).eq("id", id)); },
+    async profils(ids) { ids = [...new Set(ids)].filter(Boolean); return ids.length ? T(sb.from("profils").select("*").in("id", ids)) : []; },
+    async profilsEnAttente() { return T(sb.from("profils").select("*").eq("statut", "en_attente").order("cree_le")); },
+    async formateurs() { return T(sb.from("profils").select("*").in("role", ["formateur", "admin"]).order("nom")); },
+    async formationsPubliques() { return T(sb.rpc("liste_formations_publique")); },
+    async formations() { return T(sb.from("formations").select("*").order("nom")); },
+    async mesAdhesions() { return T(sb.from("membres").select("*").eq("user_id", me)); },
+    async creerFormation(f) { return T(sb.from("formations").insert({ ...f, proprietaire: me }).select().single()); },
+    async majFormation(id, f) { await T(sb.from("formations").update(f).eq("id", id)); },
+    async supprimerFormation(id) { await T(sb.from("formations").delete().eq("id", id)); },
+    async membres(fid) { return T(sb.from("membres").select("*").eq("formation_id", fid)); },
+    async demanderAdhesion(fid, role) { await T(sb.from("membres").insert({ formation_id: fid, user_id: me, role })); },
+    async majMembre(fid, u, f) { await T(sb.from("membres").update(f).eq("formation_id", fid).eq("user_id", u)); },
+    async retirerMembre(fid, u) { await T(sb.from("membres").delete().eq("formation_id", fid).eq("user_id", u)); },
+    async modules(fid) { return T(sb.from("modules").select("*").eq("formation_id", fid).order("ordre").order("nom")); },
+    async creerModule(m) { return T(sb.from("modules").insert(m).select().single()); },
+    async majModule(id, f) { await T(sb.from("modules").update(f).eq("id", id)); },
+    async supprimerModule(id) { await T(sb.from("modules").delete().eq("id", id)); },
+    async competences(fid) { return T(sb.from("competences").select("*").eq("formation_id", fid).order("ordre").order("code")); },
+    async creerCompetences(rows) { await T(sb.from("competences").insert(rows)); },
+    async majCompetence(id, f) { await T(sb.from("competences").update(f).eq("id", id)); },
+    async supprimerCompetence(id) { await T(sb.from("competences").delete().eq("id", id)); },
+    async evaluations(mids) { const q = inn(sb.from("evaluations").select("*"), "module_id", mids); return q ? T(q.order("date_eval")) : []; },
+    async creerEvaluation(e) { return T(sb.from("evaluations").insert(e).select().single()); },
+    async majEvaluation(id, f) { await T(sb.from("evaluations").update(f).eq("id", id)); },
+    async supprimerEvaluation(id) { await T(sb.from("evaluations").delete().eq("id", id)); },
+    async notes(eids) { const q = inn(sb.from("notes").select("*"), "evaluation_id", eids); return q ? T(q) : []; },
+    async enregistrerNotes(rows) { if (rows.length) await T(sb.from("notes").upsert(rows, { onConflict: "evaluation_id,apprenant_id" })); },
+    async supprimerNote(eid, aid) { await T(sb.from("notes").delete().eq("evaluation_id", eid).eq("apprenant_id", aid)); },
+    async validations(cids) { const q = inn(sb.from("validations").select("*"), "competence_id", cids); return q ? T(q) : []; },
+    async enregistrerValidation(r) { await T(sb.from("validations").upsert({ ...r, valide_par: me, modifie_le: new Date().toISOString() }, { onConflict: "competence_id,apprenant_id" })); },
+    async publications(fid) { return T(sb.from("publications").select("*").eq("formation_id", fid).order("cree_le", { ascending: false })); },
+    async creerPublication(p) { await T(sb.from("publications").insert({ ...p, auteur: me })); },
+    async supprimerPublication(id) { await T(sb.from("publications").delete().eq("id", id)); },
+  };
+}
+
+/* =================================================================
+   ACCÈS AUX DONNÉES — MODE DÉMO (en mémoire, données fictives)
+   ================================================================= */
+function apiDemo() {
+  const D = seedDemo();
+  let me = null;
+  const prof = (id) => D.profils.find((p) => p.id === id);
+  const estFormateurDe = (fid) => { const p = prof(me); if (!p) return false; if (p.role === "admin") return true;
+    const f = D.formations.find((x) => x.id === fid); if (f && f.proprietaire === me) return true;
+    return D.membres.some((m) => m.formation_id === fid && m.user_id === me && m.role === "formateur" && m.statut === "valide"); };
+  const fDeEval = (eid) => { const e = D.evaluations.find((x) => x.id === eid); const m = e && D.modules.find((x) => x.id === e.module_id); return m && m.formation_id; };
+  const fDeComp = (cid) => { const c = D.competences.find((x) => x.id === cid); return c && c.formation_id; };
+  const need = (b) => { if (!b) throw new Error("Action non autorisée pour votre compte."); };
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const wait = (v) => new Promise((r) => setTimeout(() => r(clone(v)), 60));
+  return {
+    demo: true, D, comptes: D.comptesDemo,
+    async session() { return me; }, moi: () => me,
+    async seConnecterComme(id) { me = id; },
+    async connexion(email) { const p = D.profils.find((x) => x.email.toLowerCase() === versEmail(email)); if (!p) throw new Error("Identifiant ou mot de passe incorrect."); me = p.id; },
+    async doitChangerMdp() { return !!(prof(me) || {}).mdp_provisoire; },
+    async creerCompteApprenant(c) {
+      need(estFormateurDe(c.formation_id));
+      const email = versEmail(c.identifiant); if (D.profils.some((p) => p.email === email)) throw new Error("L'identifiant " + c.identifiant + " existe déjà.");
+      const id = uid(); D.profils.push({ id, nom: c.nom, prenom: c.prenom, email, telephone: "", role: "apprenant", statut: "valide", mdp_provisoire: true, cree_le: new Date().toISOString() });
+      D.membres.push({ formation_id: c.formation_id, user_id: id, role: "apprenant", statut: "valide", cree_le: new Date().toISOString() }); return id;
+    },
+    async inscription(f) {
+      if (D.profils.some((p) => p.email === f.email)) throw new Error("Un compte existe déjà avec cet e-mail.");
+      const id = uid(); const r = f.role === "formateur" ? "formateur" : "apprenant";
+      D.profils.push({ id, nom: f.nom, prenom: f.prenom, email: f.email, telephone: f.telephone, role: r, statut: r === "apprenant" ? "valide" : "en_attente", cree_le: new Date().toISOString() });
+      if (f.formation_id) D.membres.push({ formation_id: f.formation_id, user_id: id, role: r, statut: "en_attente", cree_le: new Date().toISOString() });
+      me = id; return { connecte: true };
+    },
+    async deconnexion() { me = null; }, async oubli() {}, async changerMdp() { const p = prof(me); if (p) p.mdp_provisoire = false; },
+    async monProfil() { return wait(prof(me)); },
+    async majProfil(id, f) { need(id === me || prof(me).role === "admin"); Object.assign(prof(id), f); },
+    async profils(ids) { return wait(D.profils.filter((p) => ids.includes(p.id))); },
+    async profilsEnAttente() { return wait(D.profils.filter((p) => p.statut === "en_attente")); },
+    async formateurs() { return wait(D.profils.filter((p) => ["formateur", "admin"].includes(p.role))); },
+    async formationsPubliques() { return wait(D.formations); },
+    async formations() { return wait(D.formations); },
+    async mesAdhesions() { return wait(D.membres.filter((m) => m.user_id === me)); },
+    async creerFormation(f) { const p = prof(me); need(p.statut === "valide" && p.role !== "apprenant"); const x = { id: uid(), ...f, proprietaire: me, cree_le: new Date().toISOString() }; D.formations.push(x); return wait(x); },
+    async majFormation(id, f) { need(estFormateurDe(id)); Object.assign(D.formations.find((x) => x.id === id), f); },
+    async supprimerFormation(id) { need(estFormateurDe(id)); D.formations = D.formations.filter((x) => x.id !== id); },
+    async membres(fid) { return wait(estFormateurDe(fid) ? D.membres.filter((m) => m.formation_id === fid) : D.membres.filter((m) => m.formation_id === fid && m.user_id === me)); },
+    async demanderAdhesion(fid, role) { if (!D.membres.some((m) => m.formation_id === fid && m.user_id === me)) D.membres.push({ formation_id: fid, user_id: me, role, statut: "en_attente", cree_le: new Date().toISOString() }); },
+    async majMembre(fid, u, f) { need(estFormateurDe(fid)); Object.assign(D.membres.find((m) => m.formation_id === fid && m.user_id === u), f); },
+    async retirerMembre(fid, u) { need(estFormateurDe(fid) || u === me); D.membres = D.membres.filter((m) => !(m.formation_id === fid && m.user_id === u)); },
+    async modules(fid) { return wait(D.modules.filter((m) => m.formation_id === fid).sort((a, b) => a.ordre - b.ordre)); },
+    async creerModule(m) { need(estFormateurDe(m.formation_id)); const x = { id: uid(), ordre: 0, ...m }; D.modules.push(x); return wait(x); },
+    async majModule(id, f) { Object.assign(D.modules.find((x) => x.id === id), f); },
+    async supprimerModule(id) { D.modules = D.modules.filter((x) => x.id !== id); },
+    async competences(fid) { return wait(D.competences.filter((c) => c.formation_id === fid).sort((a, b) => a.ordre - b.ordre)); },
+    async creerCompetences(rows) { rows.forEach((r) => D.competences.push({ id: uid(), ordre: 0, ...r })); },
+    async majCompetence(id, f) { Object.assign(D.competences.find((x) => x.id === id), f); },
+    async supprimerCompetence(id) { D.competences = D.competences.filter((x) => x.id !== id); },
+    async evaluations(mids) { return wait(D.evaluations.filter((e) => mids.includes(e.module_id))); },
+    async creerEvaluation(e) { const x = { id: uid(), ...e }; D.evaluations.push(x); return wait(x); },
+    async majEvaluation(id, f) { Object.assign(D.evaluations.find((x) => x.id === id), f); },
+    async supprimerEvaluation(id) { D.evaluations = D.evaluations.filter((x) => x.id !== id); D.notes = D.notes.filter((n) => n.evaluation_id !== id); },
+    async notes(eids) { return wait(D.notes.filter((n) => eids.includes(n.evaluation_id) && (n.apprenant_id === me || estFormateurDe(fDeEval(n.evaluation_id))))); },
+    async enregistrerNotes(rows) { rows.forEach((r) => { need(estFormateurDe(fDeEval(r.evaluation_id))); const n = D.notes.find((x) => x.evaluation_id === r.evaluation_id && x.apprenant_id === r.apprenant_id); n ? Object.assign(n, r) : D.notes.push({ ...r }); }); },
+    async supprimerNote(eid, aid) { D.notes = D.notes.filter((n) => !(n.evaluation_id === eid && n.apprenant_id === aid)); },
+    async validations(cids) { return wait(D.validations.filter((v) => cids.includes(v.competence_id) && (v.apprenant_id === me || estFormateurDe(fDeComp(v.competence_id))))); },
+    async enregistrerValidation(r) { need(estFormateurDe(fDeComp(r.competence_id))); const v = D.validations.find((x) => x.competence_id === r.competence_id && x.apprenant_id === r.apprenant_id); const row = { ...r, valide_par: me, modifie_le: new Date().toISOString() }; v ? Object.assign(v, row) : D.validations.push(row); },
+    async publications(fid) { return wait(D.publications.filter((p) => p.formation_id === fid).sort((a, b) => b.cree_le.localeCompare(a.cree_le))); },
+    async creerPublication(p) { need(estFormateurDe(p.formation_id)); D.publications.push({ id: uid(), ...p, auteur: me, cree_le: new Date().toISOString() }); },
+    async supprimerPublication(id) { D.publications = D.publications.filter((x) => x.id !== id); },
+  };
+}
+
+function seedDemo() {
+  const now = new Date().toISOString();
+  const P = (nom, prenom, role, statut = "valide") => ({ id: uid(), nom, prenom, email: (prenom + "." + nom).toLowerCase().normalize("NFD").replace(/[^a-z.]/g, "") + "@exemple.yt", telephone: "", role, statut, cree_le: now });
+  const admin = P("Couravi", "Mahamoud", "admin"); admin.email = "admin@demo.yt";
+  const f2 = P("Ahamada", "Soifa", "formateur"); const f3 = P("Madi", "Nassim", "formateur", "en_attente");
+  const noms = [["Anli", "Madi"], ["Saïd", "Fatima"], ["Ali", "Nasrine"], ["Soilihi", "Ibrahim"], ["Houmadi", "Zaïnaba"], ["Abdou", "Kamal"], ["Ahmed", "Riziki"], ["Bacar", "Moinécha"], ["Youssouf", "Djamal"], ["Combo", "Hadidja"], ["Attoumani", "Faïz"], ["Mohamed", "Salma"]];
+  const apps = noms.map(([n, p]) => P(n, p, "apprenant"));
+  const nouveau = P("Assani", "Nourdine", "apprenant");
+  const form = { id: uid(), nom: "AGAE 2e année", organisme: "CCI Mayotte", annee: "2026-2027", description: "Assistant de gestion et d'administration d'entreprise (RNCP 36390)", discord: "https://discord.com/", proprietaire: admin.id, cree_le: now };
+  const form2 = { id: uid(), nom: "TP Formateur Professionnel d'Adultes", organisme: "Institut des Élites de Mayotte", annee: "2026-2027", description: "", proprietaire: f2.id, cree_le: now };
+  const membres = apps.map((a) => ({ formation_id: form.id, user_id: a.id, role: "apprenant", statut: "valide", cree_le: now }));
+  membres.push({ formation_id: form.id, user_id: nouveau.id, role: "apprenant", statut: "en_attente", cree_le: now });
+  membres.push({ formation_id: form.id, user_id: f2.id, role: "formateur", statut: "valide", cree_le: now });
+  const M = (code, nom, coef, fid, ordre) => ({ id: uid(), formation_id: form.id, code, nom, coefficient: coef, formateur_id: fid, ordre });
+  const m16 = M("M1.6", "Élaborer les outils de pilotage", 2, admin.id, 1), m17 = M("M1.7", "Rechercher, formaliser et diffuser l'information", 2, admin.id, 2), ci = M("CI", "Commerce international", 1, admin.id, 3), rh = M("M2.1", "Suivi administratif du personnel", 2, f2.id, 4);
+  const modules = [m16, m17, ci, rh];
+  const competences = AGAE.map(([b, code, int], i) => ({ id: uid(), formation_id: form.id, bloc: BLOCS_AGAE[b], code, intitule: int, module_id: code === "C.1.4.1" ? m16.id : ["C.1.5.1", "C.1.5.2"].includes(code) ? m17.id : null, ordre: i }));
+  const E = (mod, titre, date, bareme = 20, coef = 1) => ({ id: uid(), module_id: mod.id, titre, date_eval: date, bareme, coefficient: coef });
+  const evals = [E(m16, "Tableau de bord Excel — exercices guidés", "2026-12-09", 30), E(m16, "QCM indicateurs", "2026-11-19"), E(m17, "Recherche documentaire", "2026-11-26"), E(ci, "Évaluation séance 1", "2026-11-24"), E(ci, "Mise en situation import-export", "2026-12-03", 20, 2), E(rh, "Contrat de travail", "2026-11-20")];
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const notes = [];
+  apps.forEach((a, i) => evals.forEach((e) => { if (rnd() < .08) notes.push({ evaluation_id: e.id, apprenant_id: a.id, valeur: null, absent: true, commentaire: "" });
+    else notes.push({ evaluation_id: e.id, apprenant_id: a.id, valeur: Math.round(Math.min(e.bareme, Math.max(2, e.bareme * (0.35 + rnd() * 0.55 + (i % 4) * 0.03))) * 2) / 2, absent: false, commentaire: "" }); }));
+  const validations = [];
+  apps.forEach((a) => competences.slice(0, 14).forEach((c) => { const r = rnd(); if (r > .25) validations.push({ competence_id: c.id, apprenant_id: a.id, niveau: r > .7 ? "acquis" : r > .45 ? "en_cours" : "non_acquis", commentaire: "", valide_par: admin.id, modifie_le: now }); }));
+  const publications = [
+    { id: uid(), formation_id: form.id, module_id: m16.id, type: "annonce", titre: "Séance M1.6 du mercredi 9 décembre", contenu: "Apportez votre ordinateur chargé. Nous construirons un tableau de bord sous Excel. Le fichier de données est dans les supports.", url: "", auteur: admin.id, cree_le: "2026-12-08T16:00:00Z" },
+    { id: uid(), formation_id: form.id, module_id: m16.id, type: "support", titre: "Cours — Construire un tableau de bord sous Excel", contenu: "Support de cours de la séance (PDF).", url: "https://centre-ide.yt/", auteur: admin.id, cree_le: "2026-12-08T15:00:00Z" },
+    { id: uid(), formation_id: form.id, module_id: null, type: "lien", titre: "Fiche officielle du titre AGAE (France Compétences)", contenu: "Les 4 blocs, les épreuves et les compétences du titre.", url: "https://www.francecompetences.fr/recherche/rncp/36390/", auteur: admin.id, cree_le: "2026-12-01T09:00:00Z" },
+  ];
+  return { profils: [admin, f2, f3, ...apps, nouveau], formations: [form, form2], membres, modules, competences, evaluations: evals, notes, validations, publications,
+    comptesDemo: [{ id: admin.id, label: "Mahamoud — administrateur" }, { id: f2.id, label: "Soifa — formatrice invitée" }, { id: apps[1].id, label: "Fatima — apprenante" }, { id: apps[5].id, label: "Kamal — apprenant" }, { id: nouveau.id, label: "Nourdine — inscrit, en attente" }, { id: f3.id, label: "Nassim — formateur en attente" }] };
+}
+
+/* =================================================================
+   ÉTAT ET CALCULS
+   ================================================================= */
+let api;
+const S = { profil: null, formations: [], adhesions: [], fid: null, mode: null, tab: null, F: null, sel: {} };
+
+async function chargerFormation(fid) {
+  const [modules, competences, membres, publications] = await Promise.all([api.modules(fid), api.competences(fid), api.membres(fid), api.publications(fid)]);
+  const evaluations = await api.evaluations(modules.map((m) => m.id));
+  const [notes, validations] = await Promise.all([api.notes(evaluations.map((e) => e.id)), api.validations(competences.map((c) => c.id))]);
+  const f = S.formations.find((x) => x.id === fid);
+  const profils = await api.profils([...membres.map((m) => m.user_id), f && f.proprietaire, ...modules.map((m) => m.formateur_id), ...publications.map((p) => p.auteur), api.moi()]);
+  const P = Object.fromEntries(profils.map((p) => [p.id, p]));
+  evaluations.forEach((e) => { e.bareme = Number(e.bareme); e.coefficient = Number(e.coefficient); });
+  modules.forEach((m) => m.coefficient = Number(m.coefficient));
+  notes.forEach((n) => n.valeur = n.valeur == null ? null : Number(n.valeur));
+  S.F = { modules, competences, membres, publications, evaluations, notes, validations, P,
+    apprenants: membres.filter((m) => m.role === "apprenant" && m.statut === "valide").map((m) => P[m.user_id]).filter(Boolean).sort((a, b) => nomComplet(a).localeCompare(nomComplet(b))) };
+}
+const noteDe = (eid, aid) => S.F.notes.find((n) => n.evaluation_id === eid && n.apprenant_id === aid);
+const niveauDe = (cid, aid) => (S.F.validations.find((v) => v.competence_id === cid && v.apprenant_id === aid) || {}).niveau || "non_evalue";
+function moyModule(mid, aid) {
+  let s = 0, c = 0;
+  for (const e of S.F.evaluations.filter((x) => x.module_id === mid)) { const n = noteDe(e.id, aid); if (n && !n.absent && n.valeur != null) { s += (n.valeur / e.bareme) * 20 * e.coefficient; c += e.coefficient; } }
+  return c ? s / c : null;
+}
+function moyGenerale(aid) {
+  let s = 0, c = 0;
+  for (const m of S.F.modules) { const v = moyModule(m.id, aid); if (v != null) { s += v * m.coefficient; c += m.coefficient; } }
+  return c ? s / c : null;
+}
+function tauxComp(aid, comps = S.F.competences) { return comps.length ? comps.filter((c) => niveauDe(c.id, aid) === "acquis").length / comps.length : null; }
+function moyClasseEval(eid) { const v = S.F.notes.filter((n) => n.evaluation_id === eid && !n.absent && n.valeur != null).map((n) => n.valeur); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
+const estProprio = () => { const f = S.formations.find((x) => x.id === S.fid); return S.profil.role === "admin" || (f && f.proprietaire === S.profil.id); };
+
+/* =================================================================
+   INTERFACE
+   ================================================================= */
+function flash(el, txt, kind = "o") { const m = h("div", { class: "msg " + kind }, txt); el.prepend(m); setTimeout(() => m.remove(), 4000); }
+async function act(btn, fn, zone) {
+  if (btn) btn.disabled = true;
+  try { await fn(); } catch (e) { const z = zone || document.querySelector("main") || $app(); flash(z, traduire(e.message), "e"); console.error(e); }
+  finally { if (btn) btn.disabled = false; }
+}
+function modal(titre, contenu) {
+  const bg = h("div", { class: "modal-bg", onclick: (e) => { if (e.target === bg) bg.remove(); } },
+    h("div", { class: "modal" }, h("div", { class: "row", style: "justify-content:space-between" }, h("h1", {}, titre), h("button", { class: "btn", onclick: () => bg.remove() }, "Fermer")), contenu));
+  document.body.append(bg); return bg;
+}
+function barreDemo() {
+  if (!api.demo) return null;
+  const sel = h("select", { onchange: async (e) => { await api.seConnecterComme(e.target.value); S.fid = null; S.tab = null; await demarrer(); } },
+    api.comptes.map((c) => h("option", { value: c.id, selected: c.id === api.moi() }, c.label)));
+  return h("div", { class: "demo" }, h("b", {}, "MODE DÉMO"), "Données fictives, rien n'est enregistré. Voir l'application comme :", sel);
+}
+
+function entete() {
+  const choix = S.formationsAcc || [];
+  const sel = choix.length > 1 ? h("select", { onchange: async (e) => { S.fid = e.target.value; S.tab = null; await ouvrirFormation(); } },
+    choix.map((f) => h("option", { value: f.id, selected: f.id === S.fid }, f.nom + (f.annee ? " · " + f.annee : "")))) : null;
+  return h("header", {}, h("div", { class: "logo" }, "Élites Suivi", h("small", {}, CONFIG.NOM_ORGANISME.toUpperCase())), sel, h("div", { class: "sp" }),
+    h("div", { class: "who" }, nomComplet(S.profil), h("br"), h("span", { style: "opacity:.7" }, S.profil.role === "admin" ? "Administrateur" : S.profil.role === "formateur" ? "Formateur" : "Apprenant")),
+    h("button", { class: "btn s", onclick: () => ouvrirProfil() }, "Mon profil"),
+    api.demo ? null : h("button", { class: "btn s", onclick: async () => { await api.deconnexion(); location.reload(); } }, "Déconnexion"));
+}
+
+/* ---------- Connexion / inscription ---------- */
+async function ecranAuth(mode = "connexion", info) {
+  const app = $app(); app.replaceChildren();
+  let formations = [];
+  try { formations = await api.formationsPubliques(); } catch (e) { }
+  const zone = h("div", {});
+  const c = h("div", { class: "card" });
+  const tabs = h("div", { class: "tabs2" }, h("button", { class: mode === "connexion" ? "on" : "", onclick: () => ecranAuth("connexion") }, "Se connecter"), h("button", { class: mode === "inscription" ? "on" : "", onclick: () => ecranAuth("inscription") }, "Créer mon compte"));
+  if (mode === "connexion") {
+    const em = h("input", { type: "text", autocomplete: "username", autocapitalize: "none", placeholder: "identifiant (ex. fatima.said) ou e-mail" }), pw = h("input", { type: "password", autocomplete: "current-password" });
+    const b = h("button", { class: "btn p", style: "width:100%;margin-top:14px;padding:11px", onclick: () => act(b, async () => { await api.connexion(em.value.trim(), pw.value); await demarrer(); }, zone) }, "Se connecter");
+    pw.addEventListener("keydown", (e) => { if (e.key === "Enter") b.click(); });
+    c.append(h("label", {}, "Identifiant ou adresse e-mail"), em, h("label", {}, "Mot de passe"), pw, b,
+      h("p", { class: "mut", style: "text-align:center" }, h("a", { href: "#", onclick: (e) => { e.preventDefault(); act(null, async () => { if (!em.value || !em.value.includes("@")) throw new Error("Tapez d'abord votre e-mail. Si vous avez un identifiant donné par votre formateur, demandez-lui un nouveau mot de passe."); await api.oubli(em.value.trim()); flash(zone, "Un e-mail pour changer de mot de passe vient d'être envoyé."); }, zone); } }, "Mot de passe oublié ?")));
+  } else {
+    const role = h("select", {}, h("option", { value: "apprenant" }, "Je suis apprenant(e)"), h("option", { value: "formateur" }, "Je suis formateur / formatrice"));
+    const nom = h("input", { type: "text", autocomplete: "family-name" }), prenom = h("input", { type: "text", autocomplete: "given-name" }), tel = h("input", { type: "tel", autocomplete: "tel" });
+    const em = h("input", { type: "email", autocomplete: "email" }), pw = h("input", { type: "password", autocomplete: "new-password" }), pw2 = h("input", { type: "password", autocomplete: "new-password" });
+    const form = h("select", {}, h("option", { value: "" }, "— Choisir ma formation —"), formations.map((f) => h("option", { value: f.id }, f.nom + (f.organisme ? " — " + f.organisme : "") + (f.annee ? " (" + f.annee + ")" : ""))));
+    const aide = h("p", { class: "mut" });
+    const majAide = () => aide.textContent = role.value === "apprenant" ? "Votre formateur validera votre inscription. Vous verrez ensuite vos notes et vos compétences." : "L'administrateur validera votre compte. Vous pourrez ensuite créer votre propre espace de formation, ou rejoindre une formation existante (facultatif).";
+    role.addEventListener("change", majAide); majAide();
+    const b = h("button", { class: "btn p", style: "width:100%;margin-top:14px;padding:11px", onclick: () => act(b, async () => {
+      if (!nom.value.trim() || !prenom.value.trim()) throw new Error("Indiquez votre nom et votre prénom.");
+      if (!/^\S+@\S+\.\S+$/.test(em.value.trim())) throw new Error("Adresse e-mail invalide.");
+      if (pw.value.length < 6) throw new Error("Le mot de passe doit faire au moins 6 caractères.");
+      if (pw.value !== pw2.value) throw new Error("Les deux mots de passe ne sont pas identiques.");
+      if (role.value === "apprenant" && !form.value) throw new Error("Choisissez votre formation.");
+      const r = await api.inscription({ role: role.value, nom: nom.value.trim(), prenom: prenom.value.trim(), telephone: tel.value.trim(), email: em.value.trim(), password: pw.value, formation_id: form.value });
+      if (r.connecte) await demarrer(); else ecranAuth("connexion", "Compte créé ! Ouvrez l'e-mail de confirmation que vous venez de recevoir, puis connectez-vous.");
+    }, zone) }, "Envoyer ma demande d'inscription");
+    c.append(h("label", {}, "Profil"), role, aide, h("div", { class: "grid", style: "grid-template-columns:1fr 1fr;gap:10px" }, h("div", {}, h("label", {}, "Nom"), nom), h("div", {}, h("label", {}, "Prénom"), prenom)),
+      h("label", {}, "Téléphone"), tel, h("label", {}, "Adresse e-mail"), em, h("label", {}, "Formation"), form,
+      h("div", { class: "grid", style: "grid-template-columns:1fr 1fr;gap:10px" }, h("div", {}, h("label", {}, "Mot de passe"), pw), h("div", {}, h("label", {}, "Confirmer"), pw2)), b);
+  }
+  if (info) zone.append(h("div", { class: "msg o" }, info));
+  app.append(barreDemo() || "", h("div", { class: "auth" }, h("div", { style: "text-align:center;margin-bottom:18px" }, h("h1", { style: "font-size:28px" }, "Élites Suivi"), h("div", { class: "mut" }, "Notes, compétences et infos de formation — " + CONFIG.NOM_ORGANISME)), tabs, zone, c));
+}
+
+/* ---------- Démarrage ---------- */
+async function demarrer() {
+  const id = await api.session();
+  if (!id) return ecranAuth();
+  S.profil = await api.monProfil();
+  if (!S.profil) return ecranAuth("connexion", "Profil introuvable : contactez l'administrateur.");
+  [S.formations, S.adhesions] = await Promise.all([api.formations(), api.mesAdhesions()]);
+  const p = S.profil;
+  if (p.statut === "refuse") return ecranAttente("Votre compte n'a pas été validé. Contactez votre formateur.");
+  if (p.role === "formateur" && p.statut === "en_attente") return ecranAttente("Votre compte formateur est en attente de validation par l'administrateur.");
+  const accFormateur = p.role === "admin" ? S.formations : S.formations.filter((f) => f.proprietaire === p.id || S.adhesions.some((a) => a.formation_id === f.id && a.role === "formateur" && a.statut === "valide"));
+  const accApprenant = S.formations.filter((f) => S.adhesions.some((a) => a.formation_id === f.id && a.role === "apprenant" && a.statut === "valide") && !accFormateur.includes(f));
+  S.formationsAcc = [...accFormateur, ...accApprenant];
+  S.modeDe = (fid) => accFormateur.some((f) => f.id === fid) ? "formateur" : "apprenant";
+  if (!S.formationsAcc.length) {
+    if (p.role === "apprenant") return ecranAttente(S.adhesions.some((a) => a.statut === "en_attente") ? "Votre demande d'inscription est bien arrivée. Votre formateur doit la valider : revenez un peu plus tard." : S.adhesions.some((a) => a.statut === "refuse") ? "Votre demande d'inscription a été refusée. Contactez votre formateur." : "Vous n'êtes inscrit(e) à aucune formation.", true);
+    return ecranNouvelleFormation(true);
+  }
+  if (!S.fid || !S.formationsAcc.some((f) => f.id === S.fid)) S.fid = S.formationsAcc[0].id;
+  await ouvrirFormation();
+  if (await api.doitChangerMdp()) premierMdp();
+}
+
+async function ecranAttente(txt, proposerFormation) {
+  const app = $app(); app.replaceChildren();
+  let extra = null;
+  if (proposerFormation) {
+    const fs = await api.formationsPubliques();
+    const sel = h("select", {}, h("option", { value: "" }, "— Choisir —"), fs.filter((f) => !S.adhesions.some((a) => a.formation_id === f.id)).map((f) => h("option", { value: f.id }, f.nom)));
+    const b = h("button", { class: "btn p", onclick: () => act(b, async () => { if (!sel.value) return; await api.demanderAdhesion(sel.value, "apprenant"); await demarrer(); }) }, "Demander l'inscription");
+    extra = h("div", { class: "card" }, h("h3", {}, "S'inscrire à une formation"), sel, h("div", { style: "margin-top:10px" }, b));
+  }
+  app.append(barreDemo() || "", h("header", {}, h("div", { class: "logo" }, "Élites Suivi"), h("div", { class: "sp" }), api.demo ? null : h("button", { class: "btn s", onclick: async () => { await api.deconnexion(); location.reload(); } }, "Déconnexion")),
+    h("main", {}, h("div", { class: "card", style: "text-align:center;padding:40px" }, h("div", { style: "font-size:40px" }, "⏳"), h("h1", {}, "Bonjour " + (S.profil.prenom || "")), h("p", {}, txt)), extra));
+}
+
+async function ecranNouvelleFormation(vide) {
+  const app = $app(); app.replaceChildren();
+  const zone = h("main", {});
+  const fs = await api.formationsPubliques();
+  const nom = h("input", { type: "text", placeholder: "Ex. AGAE 2e année" }), org = h("input", { type: "text", placeholder: "Ex. CCI Mayotte" }), an = h("input", { type: "text", placeholder: "2026-2027" });
+  const b = h("button", { class: "btn p", onclick: () => act(b, async () => { if (!nom.value.trim()) throw new Error("Donnez un nom à la formation."); const f = await api.creerFormation({ nom: nom.value.trim(), organisme: org.value.trim(), annee: an.value.trim() }); S.fid = f.id; S.tab = "parametres"; await demarrer(); }, zone) }, "Créer mon espace");
+  const sel = h("select", {}, h("option", { value: "" }, "— Choisir —"), fs.map((f) => h("option", { value: f.id }, f.nom)));
+  const b2 = h("button", { class: "btn", onclick: () => act(b2, async () => { if (!sel.value) return; await api.demanderAdhesion(sel.value, "formateur"); flash(zone, "Demande envoyée au responsable de la formation."); }, zone) }, "Demander à rejoindre");
+  zone.append(h("h1", {}, vide ? "Bienvenue " + (S.profil.prenom || "") + " !" : "Nouvelle formation"),
+    h("p", { class: "mut" }, "Créez votre propre espace (vos modules, vos apprenants, vos notes), ou demandez à intervenir dans une formation existante."),
+    h("div", { class: "grid" }, h("div", { class: "card" }, h("h3", {}, "Créer mon espace de formation"), h("label", {}, "Nom de la formation"), nom, h("label", {}, "Organisme"), org, h("label", {}, "Année"), an, h("div", { style: "margin-top:12px" }, b)),
+      h("div", { class: "card" }, h("h3", {}, "Rejoindre une formation existante"), h("p", { class: "mut" }, "Le responsable de la formation validera votre demande."), sel, h("div", { style: "margin-top:12px" }, b2))),
+    vide ? null : h("button", { class: "btn", onclick: () => ouvrirFormation() }, "← Retour"));
+  app.append(barreDemo() || "", S.formationsAcc && S.formationsAcc.length ? entete() : h("header", {}, h("div", { class: "logo" }, "Élites Suivi"), h("div", { class: "sp" }), api.demo ? null : h("button", { class: "btn s", onclick: async () => { await api.deconnexion(); location.reload(); } }, "Déconnexion")), zone);
+}
+
+async function ouvrirFormation() {
+  $app().replaceChildren(barreDemo() || "", h("div", { class: "empty" }, "Chargement des données…"));
+  S.mode = S.modeDe(S.fid);
+  await chargerFormation(S.fid);
+  rendre();
+}
+
+const ONGLETS = {
+  apprenant: [["accueil", "Accueil"], ["notes", "Mes notes"], ["competences", "Mes compétences"], ["infos", "Infos & supports"]],
+  formateur: [["accueil", "Vue d'ensemble"], ["inscriptions", "Inscriptions"], ["apprenants", "Apprenants"], ["saisie", "Saisir des notes"], ["grille", "Compétences"], ["infos", "Publications"], ["parametres", "Modules & référentiel"]],
+};
+function rendre() {
+  const tabs = ONGLETS[S.mode].slice();
+  if (S.mode === "formateur" && S.profil.role === "admin") tabs.push(["admin", "Administration"]);
+  if (!S.tab || !tabs.some((t) => t[0] === S.tab)) S.tab = tabs[0][0];
+  const attente = S.F.membres.filter((m) => m.statut === "en_attente").length;
+  const nav = h("nav", {}, tabs.map(([k, l]) => h("button", { class: S.tab === k ? "on" : "", onclick: () => { S.tab = k; rendre(); } }, l, k === "inscriptions" && attente ? h("span", { class: "pill" }, attente) : null)),
+    S.mode === "formateur" && S.profil.role !== "apprenant" ? h("button", { onclick: () => ecranNouvelleFormation(false) }, "+ Formation") : null);
+  const main = h("main", {});
+  $app().replaceChildren(barreDemo() || "", entete(), nav, main);
+  const f = S.formations.find((x) => x.id === S.fid);
+  main.append(h("div", { class: "mut", style: "margin-bottom:12px" }, [f.nom, f.organisme, f.annee].filter(Boolean).join(" · ")));
+  const V = { accueil: S.mode === "apprenant" ? vueAccueilApprenant : vueAccueilFormateur, notes: () => vueNotesApprenant(main, api.moi()), competences: () => vueCompetencesApprenant(main, api.moi()), infos: vueInfos,
+    inscriptions: vueInscriptions, apprenants: vueApprenants, saisie: vueSaisie, grille: vueGrille, parametres: vueParametres, admin: vueAdmin };
+  V[S.tab](main);
+}
+
+/* ---------- Vues APPRENANT ---------- */
+function vueAccueilApprenant(main) {
+  const me = api.moi();
+  const mg = moyGenerale(me), tc = tauxComp(me);
+  const dern = S.F.notes.filter((n) => n.apprenant_id === me).map((n) => ({ n, e: S.F.evaluations.find((e) => e.id === n.evaluation_id) })).filter((x) => x.e).sort((a, b) => String(b.e.date_eval).localeCompare(String(a.e.date_eval))).slice(0, 5);
+  main.append(h("h1", {}, "Bonjour " + (S.profil.prenom || "") + " 👋"),
+    h("div", { class: "grid", style: "margin:14px 0" },
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Moyenne générale"), h("div", { class: "v " + classeNote(mg) }, mg == null ? "—" : fmt(mg) + " /20")),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Compétences acquises"), h("div", { class: "v" }, pct(tc)), h("div", { class: "bar" }, h("i", { style: `width:${Math.round((tc || 0) * 100)}%` }))),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Modules"), h("div", { class: "v" }, S.F.modules.length))),
+    boutonDiscord(),
+    h("h2", {}, "Mes dernières notes"),
+    dern.length ? h("div", { class: "tw" }, h("table", {}, h("tr", {}, h("th", {}, "Date"), h("th", {}, "Module"), h("th", {}, "Évaluation"), h("th", {}, "Note")),
+      dern.map(({ n, e }) => h("tr", {}, h("td", {}, dateFr(e.date_eval)), h("td", {}, (S.F.modules.find((m) => m.id === e.module_id) || {}).nom || ""), h("td", {}, e.titre),
+        h("td", { class: "note " + classeNote(n.absent ? null : n.valeur / e.bareme * 20) }, n.absent ? "Absent" : n.valeur == null ? "—" : fmt(n.valeur, 1).replace(",0", "") + " / " + e.bareme))))) : h("div", { class: "card empty" }, "Pas encore de note."),
+    h("h2", {}, "Dernières infos"), listePublications(S.F.publications.slice(0, 3), false));
+}
+function boutonDiscord() {
+  const f = S.formations.find((x) => x.id === S.fid);
+  return f && okUrl(f.discord) ? h("div", { class: "card row", style: "justify-content:space-between;background:#EEF0FE;border-color:#C9CEF7" },
+    h("div", {}, h("b", {}, "💬 Le Discord de la formation"), h("div", { class: "mut" }, "Consignes, échanges, rendus de travaux et votre salon personnel.")),
+    h("a", { href: f.discord, target: "_blank", rel: "noopener noreferrer", class: "btn", style: "background:#5865F2;color:#fff;border-color:#5865F2" }, "Ouvrir Discord")) : null;
+}
+function premierMdp() {
+  const pw = h("input", { type: "password", autocomplete: "new-password" }), pw2 = h("input", { type: "password", autocomplete: "new-password" });
+  const zone = h("div", {});
+  const md = modal("Choisissez votre mot de passe", h("div", {}, zone,
+    h("p", {}, "Vous vous êtes connecté(e) avec un mot de passe provisoire. Choisissez maintenant votre propre mot de passe (6 caractères minimum) et gardez-le pour vous."),
+    h("label", {}, "Nouveau mot de passe"), pw, h("label", {}, "Confirmer"), pw2,
+    h("div", { style: "margin-top:14px" }, h("button", { class: "btn p", onclick: (e) => act(e.target, async () => {
+      if (pw.value.length < 6) throw new Error("6 caractères minimum."); if (pw.value !== pw2.value) throw new Error("Les deux mots de passe ne sont pas identiques.");
+      await api.changerMdp(pw.value); md.remove(); flash(document.querySelector("main"), "Mot de passe enregistré."); }, zone) }, "Enregistrer mon mot de passe"))));
+}
+function vueNotesApprenant(main, aid, titre) {
+  const mg = moyGenerale(aid);
+  main.append(h("div", { class: "row", style: "justify-content:space-between" }, h("h1", {}, titre || "Mes notes"), h("div", { class: "kpi" }, h("div", { class: "l" }, "Moyenne générale"), h("div", { class: "v " + classeNote(mg) }, mg == null ? "—" : fmt(mg) + " /20"))));
+  if (!S.F.modules.length) return main.append(h("div", { class: "card empty" }, "Aucun module pour l'instant."));
+  for (const m of S.F.modules) {
+    const evs = S.F.evaluations.filter((e) => e.module_id === m.id);
+    const mm = moyModule(m.id, aid);
+    main.append(h("div", { class: "card" },
+      h("div", { class: "row", style: "justify-content:space-between" }, h("div", {}, h("b", {}, (m.code ? m.code + " — " : "") + m.nom), h("div", { class: "mut" }, "Coefficient " + m.coefficient + (S.F.P[m.formateur_id] ? " · " + nomComplet(S.F.P[m.formateur_id]) : ""))),
+        h("div", { class: "note " + classeNote(mm), style: "font-size:20px" }, mm == null ? "—" : fmt(mm) + " /20")),
+      evs.length ? h("table", { style: "margin-top:10px" }, h("tr", {}, h("th", {}, "Date"), h("th", {}, "Évaluation"), h("th", {}, "Coef."), h("th", {}, "Note"), S.mode === "formateur" ? h("th", {}, "Moy. classe") : null, h("th", {}, "Commentaire")),
+        evs.map((e) => { const n = noteDe(e.id, aid); const mc = moyClasseEval(e.id);
+          return h("tr", {}, h("td", {}, dateFr(e.date_eval)), h("td", {}, e.titre), h("td", {}, e.coefficient),
+            h("td", { class: "note " + classeNote(n && !n.absent && n.valeur != null ? n.valeur / e.bareme * 20 : null) }, !n ? "—" : n.absent ? "Absent" : n.valeur == null ? "—" : fmt(n.valeur, 1).replace(",0", "") + " / " + e.bareme),
+            S.mode === "formateur" ? h("td", { class: "mut" }, mc != null ? fmt(mc, 1) + " / " + e.bareme : "—") : null, h("td", { class: "mut" }, (n && n.commentaire) || "")); })) : h("div", { class: "mut", style: "margin-top:8px" }, "Pas encore d'évaluation.")));
+  }
+}
+function vueCompetencesApprenant(main, aid, titre) {
+  const tc = tauxComp(aid);
+  main.append(h("h1", {}, titre || "Mes compétences"), h("p", { class: "mut" }, "Chaque compétence du référentiel, avec son niveau validé par le formateur."),
+    h("div", { class: "kpi", style: "max-width:360px;margin-bottom:14px" }, h("div", { class: "l" }, "Compétences acquises"), h("div", { class: "v" }, pct(tc)), h("div", { class: "bar" }, h("i", { style: `width:${Math.round((tc || 0) * 100)}%` }))));
+  if (!S.F.competences.length) return main.append(h("div", { class: "card empty" }, "Le référentiel de compétences n'est pas encore rempli."));
+  const blocs = [...new Set(S.F.competences.map((c) => c.bloc || "Compétences"))];
+  for (const b of blocs) {
+    const cs = S.F.competences.filter((c) => (c.bloc || "Compétences") === b); const t = tauxComp(aid, cs);
+    main.append(h("div", { class: "card" }, h("div", { class: "row", style: "justify-content:space-between" }, h("b", {}, b), h("span", { class: "mut" }, cs.filter((c) => niveauDe(c.id, aid) === "acquis").length + " / " + cs.length + " acquises")),
+      h("div", { class: "bar", style: "margin:8px 0 6px" }, h("i", { style: `width:${Math.round((t || 0) * 100)}%` })),
+      h("table", {}, cs.map((c) => { const n = niveauDe(c.id, aid); const mod = S.F.modules.find((m) => m.id === c.module_id);
+        return h("tr", {}, h("td", { style: "width:90px;font-weight:700" }, c.code), h("td", {}, c.intitule, mod ? h("div", { class: "mut" }, "Travaillée en " + (mod.code || mod.nom)) : null), h("td", { style: "width:120px;text-align:right" }, h("span", { class: "tag t-" + n }, NIVEAUX[n]))); }))));
+  }
+}
+function listePublications(pubs, gerer) {
+  if (!pubs.length) return h("div", { class: "card empty" }, "Rien de publié pour l'instant.");
+  return h("div", {}, pubs.map((p) => { const mod = S.F.modules.find((m) => m.id === p.module_id);
+    return h("div", { class: "card pub " + p.type }, h("div", { class: "meta" }, { annonce: "📢 Annonce", support: "📄 Support de cours", lien: "🔗 Lien utile" }[p.type], " · ", dateFr(p.cree_le), mod ? " · " + (mod.code || mod.nom) : "", S.F.P[p.auteur] ? " · " + nomComplet(S.F.P[p.auteur]) : ""),
+      h("b", {}, p.titre), p.contenu ? h("p", { style: "white-space:pre-wrap;margin:6px 0" }, p.contenu) : null,
+      okUrl(p.url) ? h("a", { href: p.url, target: "_blank", rel: "noopener noreferrer", class: "btn s" }, p.type === "support" ? "Ouvrir le support" : "Ouvrir le lien") : null,
+      gerer ? h("button", { class: "btn s d", style: "margin-left:8px", onclick: (e) => act(e.target, async () => { if (!confirmer("Supprimer cette publication ?")) return; await api.supprimerPublication(p.id); await ouvrirFormation(); }) }, "Supprimer") : null); }));
+}
+function confirmer(t) { if (api && api.demo) return true; try { return window.confirm(t); } catch (e) { return true; } }
+function vueInfos(main) {
+  const filtre = h("select", { style: "max-width:300px", onchange: () => dessiner() }, h("option", { value: "" }, "Tous les modules"), S.F.modules.map((m) => h("option", { value: m.id }, (m.code ? m.code + " — " : "") + m.nom)));
+  const liste = h("div", {});
+  const dessiner = () => liste.replaceChildren(listePublications(S.F.publications.filter((p) => !filtre.value || p.module_id === filtre.value), S.mode === "formateur"));
+  main.append(h("h1", {}, S.mode === "formateur" ? "Publications" : "Infos & supports"));
+  if (S.mode === "formateur") {
+    const type = h("select", {}, h("option", { value: "annonce" }, "Annonce"), h("option", { value: "support" }, "Support de cours (lien vers le fichier)"), h("option", { value: "lien" }, "Lien utile"));
+    const mod = h("select", {}, h("option", { value: "" }, "Toute la formation"), S.F.modules.map((m) => h("option", { value: m.id }, (m.code ? m.code + " — " : "") + m.nom)));
+    const titre = h("input", { type: "text" }), contenu = h("textarea", {}), url = h("input", { type: "url", placeholder: "https://… (Google Drive, OneDrive, site…)" });
+    const b = h("button", { class: "btn p", onclick: () => act(b, async () => {
+      if (!titre.value.trim()) throw new Error("Donnez un titre.");
+      if (url.value && !okUrl(url.value.trim())) throw new Error("Le lien doit commencer par https://");
+      await api.creerPublication({ formation_id: S.fid, module_id: mod.value || null, type: type.value, titre: titre.value.trim(), contenu: contenu.value.trim(), url: url.value.trim() }); await ouvrirFormation(); }) }, "Publier");
+    main.append(h("div", { class: "card" }, h("h3", {}, "Nouvelle publication"), h("div", { class: "grid" }, h("div", {}, h("label", {}, "Type"), type), h("div", {}, h("label", {}, "Module"), mod)),
+      h("label", {}, "Titre"), titre, h("label", {}, "Texte"), contenu, h("label", {}, "Lien (facultatif)"), url,
+      h("p", { class: "mut" }, "Pour un support : déposez le fichier sur Google Drive ou OneDrive, partagez-le en lecture, et collez le lien ici."), b));
+  }
+  main.append(h("div", { class: "row", style: "margin:6px 0 12px" }, filtre), liste); dessiner();
+}
+
+/* ---------- Vues FORMATEUR ---------- */
+function vueAccueilFormateur(main) {
+  const A = S.F.apprenants;
+  const moys = A.map((a) => moyGenerale(a.id)).filter((x) => x != null);
+  const mc = moys.length ? moys.reduce((a, b) => a + b, 0) / moys.length : null;
+  const tcs = A.map((a) => tauxComp(a.id)).filter((x) => x != null);
+  const attente = S.F.membres.filter((m) => m.statut === "en_attente").length;
+  main.append(h("h1", {}, "Vue d'ensemble"),
+    attente ? h("div", { class: "msg i" }, `${attente} demande(s) d'inscription à valider. `, h("a", { href: "#", onclick: (e) => { e.preventDefault(); S.tab = "inscriptions"; rendre(); } }, "Voir les inscriptions")) : null,
+    h("div", { class: "grid", style: "margin:14px 0" },
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Apprenants"), h("div", { class: "v" }, A.length)),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Moyenne de la classe"), h("div", { class: "v " + classeNote(mc) }, mc == null ? "—" : fmt(mc) + " /20")),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Compétences acquises (moyenne)"), h("div", { class: "v" }, tcs.length ? pct(tcs.reduce((a, b) => a + b, 0) / tcs.length) : "—")),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Évaluations"), h("div", { class: "v" }, S.F.evaluations.length))),
+    h("h2", {}, "Moyennes par module"),
+    h("div", { class: "tw" }, h("table", {}, h("tr", {}, h("th", {}, "Module"), h("th", {}, "Formateur"), h("th", {}, "Coef."), h("th", {}, "Évaluations"), h("th", {}, "Moyenne classe")),
+      S.F.modules.map((m) => { const v = A.map((a) => moyModule(m.id, a.id)).filter((x) => x != null); const mm = v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+        return h("tr", {}, h("td", {}, h("b", {}, m.code || ""), " ", m.nom), h("td", {}, S.F.P[m.formateur_id] ? nomComplet(S.F.P[m.formateur_id]) : "—"), h("td", {}, m.coefficient), h("td", {}, S.F.evaluations.filter((e) => e.module_id === m.id).length), h("td", { class: "note " + classeNote(mm) }, mm == null ? "—" : fmt(mm))); }))),
+    h("h2", {}, "Apprenants à surveiller"), (() => { const bas = A.map((a) => ({ a, m: moyGenerale(a.id) })).filter((x) => x.m != null && x.m < 10).sort((x, y) => x.m - y.m);
+      return bas.length ? h("div", { class: "tw" }, h("table", {}, bas.map(({ a, m }) => h("tr", { class: "click", onclick: () => ficheApprenant(a) }, h("td", {}, nomComplet(a)), h("td", { class: "note n-ko" }, fmt(m) + " /20"))))) : h("div", { class: "card empty" }, "Aucun apprenant sous 10 de moyenne."); })());
+}
+function vueInscriptions(main) {
+  const att = S.F.membres.filter((m) => m.statut === "en_attente"), autres = S.F.membres.filter((m) => m.statut !== "en_attente");
+  const ligne = (m) => { const p = S.F.P[m.user_id] || {}; const peut = m.role === "apprenant" || estProprio();
+    return h("tr", {}, h("td", {}, h("b", {}, nomComplet(p))), h("td", {}, identifiantDe(p.email) || ""), h("td", {}, p.telephone || ""), h("td", {}, m.role === "formateur" ? "Formateur" : "Apprenant"), h("td", {}, dateFr(m.cree_le)),
+      h("td", {}, m.statut === "en_attente" ? [h("button", { class: "btn s p", disabled: !peut, onclick: (e) => act(e.target, async () => { await api.majMembre(S.fid, m.user_id, { statut: "valide" }); await ouvrirFormation(); }) }, "Valider"), " ",
+        h("button", { class: "btn s d", disabled: !peut, onclick: (e) => act(e.target, async () => { await api.majMembre(S.fid, m.user_id, { statut: "refuse" }); await ouvrirFormation(); }) }, "Refuser")]
+        : [h("span", { class: "tag " + (m.statut === "valide" ? "t-acquis" : "t-non_acquis") }, m.statut === "valide" ? "Validé" : "Refusé"), " ",
+          m.user_id !== api.moi() ? h("button", { class: "btn s d", disabled: !peut, onclick: (e) => act(e.target, async () => { if (!confirmer("Retirer " + nomComplet(p) + " de la formation ? Ses notes restent enregistrées mais ne seront plus visibles.")) return; await api.retirerMembre(S.fid, m.user_id); await ouvrirFormation(); }) }, "Retirer") : null])); };
+  const tete = h("tr", {}, ["Nom", "E-mail", "Téléphone", "Profil", "Demande", ""].map((t) => h("th", {}, t)));
+  main.append(h("h1", {}, "Inscriptions"), h("p", { class: "mut" }, "Deux façons d'ajouter des apprenants : vous créez leurs comptes ici et leur envoyez les accès, ou ils s'inscrivent eux-mêmes et vous validez."),
+    panneauCreationComptes(),
+    h("h2", {}, "En attente (" + att.length + ")"), att.length ? h("div", { class: "tw" }, h("table", {}, tete, att.map(ligne))) : h("div", { class: "card empty" }, "Aucune demande en attente."),
+    h("h2", {}, "Membres"), h("div", { class: "tw" }, h("table", {}, tete.cloneNode(true), autres.map(ligne))));
+}
+function slug(t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+function motDePasse() {
+  const c = "bcdfghjkmnprstvz", v = "aeiou", r = (s) => s[Math.floor((crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296 : Math.random()) * s.length)];
+  let w = ""; for (let i = 0; i < 2; i++) w += r(c) + r(v); return w[0].toUpperCase() + w.slice(1) + r(c) + "-" + String(1000 + Math.floor(Math.random() * 9000));
+}
+function messageAcces(r) {
+  const f = S.formations.find((x) => x.id === S.fid);
+  const adr = api.demo ? "(adresse de l'application)" : location.href.split("#")[0];
+  return `Bonjour ${r.prenom} 👋\n\nVoici ton accès à Élites Suivi, ton espace personnel de formation (${f.nom}) : tes notes, ta moyenne, tes compétences validées et les supports de cours.\n\n🔗 Adresse : ${adr}\n👤 Identifiant : ${r.identifiant}\n🔑 Mot de passe provisoire : ${r.password}\n\nÀ ta première connexion, l'application te demandera de choisir ton propre mot de passe. Garde ces informations pour toi, ne les partage avec personne.` + (okUrl(f.discord) ? `\n\nLes consignes et les échanges continuent sur notre Discord : ${f.discord}` : "");
+}
+function copier(texte, btn) {
+  const ok = () => { if (btn) { const t = btn.textContent; btn.textContent = "✓ Copié"; setTimeout(() => btn.textContent = t, 1500); } };
+  try { navigator.clipboard.writeText(texte).then(ok, () => fallback()); } catch (e) { fallback(); }
+  function fallback() { const ta = h("textarea", { style: "position:fixed;opacity:0" }, texte); document.body.append(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (e) { } ta.remove(); }
+}
+function panneauCreationComptes() {
+  const ta = h("textarea", { placeholder: "Un apprenant par ligne : Prénom Nom\nFatima Saïd\nKamal Abdou", style: "min-height:150px" });
+  const res = h("div", {});
+  const zone = h("div", {});
+  const b = h("button", { class: "btn p", onclick: () => act(b, async () => {
+    const lignes = ta.value.split(/\n/).map((l) => l.trim().replace(/\s+/g, " ")).filter(Boolean);
+    if (!lignes.length) throw new Error("Collez au moins un nom.");
+    const pris = new Set(Object.values(S.F.P).map((p) => identifiantDe(p.email)));
+    const faits = [], erreurs = [];
+    for (const l of lignes) {
+      const [prenom, ...reste] = l.split(" "); const nom = reste.join(" ");
+      let base = slug(prenom) + (nom ? "." + slug(nom).replace(/-/g, "") : ""); base = base.replace(/-/g, "");
+      let id = base, k = 2; while (pris.has(id)) id = base + k++; pris.add(id);
+      const r = { prenom, nom, identifiant: id, password: motDePasse() };
+      try { await api.creerCompteApprenant({ ...r, formation_id: S.fid }); faits.push(r); }
+      catch (e) { erreurs.push(l + " : " + traduire(e.message)); }
+      await new Promise((ok) => setTimeout(ok, api.demo ? 0 : 1200));
+    }
+    ta.value = "";
+    const tous = h("button", { class: "btn", onclick: (e) => copier(faits.map(messageAcces).join("\n\n————————\n\n"), e.target) }, "Copier tous les messages");
+    res.replaceChildren(...[
+      faits.length ? h("div", { class: "msg o" }, faits.length + " compte(s) créé(s) et validé(s). ", h("b", {}, "Copiez les accès maintenant : les mots de passe ne seront plus jamais affichés.")) : null,
+      erreurs.length ? h("div", { class: "msg e" }, erreurs.map((e) => h("div", {}, e))) : null,
+      faits.length ? h("div", {}, h("div", { class: "row", style: "margin:8px 0" }, tous),
+        h("div", { class: "tw" }, h("table", {}, h("tr", {}, ["Apprenant", "Identifiant", "Mot de passe provisoire", "Message pour Discord"].map((t) => h("th", {}, t))),
+          faits.map((r) => h("tr", {}, h("td", {}, h("b", {}, (r.nom || "").toUpperCase() + " " + r.prenom)), h("td", { style: "font-family:monospace" }, r.identifiant), h("td", { style: "font-family:monospace" }, r.password),
+            h("td", {}, h("button", { class: "btn s", onclick: (e) => copier(messageAcces(r), e.target) }, "Copier le message"))))))) : null].filter(Boolean));
+    const garde = S.tab; await chargerFormation(S.fid); S.tab = garde;
+    document.querySelectorAll("nav .pill").forEach((p) => p.remove());
+  }, zone) }, "Créer les comptes");
+  return h("details", { class: "card", open: !S.F.apprenants.length }, h("summary", { style: "cursor:pointer;font-weight:700" }, "+ Créer les comptes des apprenants (identifiant + mot de passe provisoire)"),
+    h("p", { class: "mut" }, "Collez la liste de vos apprenants. Pour chacun, l'application crée un identifiant (prenom.nom) et un mot de passe provisoire, l'inscrit et le valide dans cette formation, puis vous donne un message prêt à envoyer dans son salon Discord personnel."),
+    zone, ta, h("div", { style: "margin-top:10px" }, b), res);
+}
+function vueApprenants(main) {
+  const A = S.F.apprenants;
+  main.append(h("div", { class: "row", style: "justify-content:space-between" }, h("h1", {}, "Apprenants (" + A.length + ")"), h("button", { class: "btn", onclick: exporterCSV }, "⬇ Exporter les notes (Excel)")),
+    h("p", { class: "mut" }, "Cliquez sur un apprenant pour ouvrir sa fiche : notes et compétences."),
+    A.length ? h("div", { class: "tw" }, h("table", {}, h("tr", {}, h("th", {}, "Apprenant"), S.F.modules.map((m) => h("th", { title: m.nom }, m.code || m.nom)), h("th", {}, "Moyenne"), h("th", {}, "Compétences")),
+      A.map((a) => { const mg = moyGenerale(a.id); const tc = tauxComp(a.id);
+        return h("tr", { class: "click", onclick: () => ficheApprenant(a) }, h("td", {}, h("b", {}, nomComplet(a))), S.F.modules.map((m) => { const v = moyModule(m.id, a.id); return h("td", { class: "note " + classeNote(v) }, v == null ? "—" : fmt(v, 1)); }),
+          h("td", { class: "note " + classeNote(mg) }, mg == null ? "—" : fmt(mg)), h("td", { style: "min-width:120px" }, h("div", { class: "bar" }, h("i", { style: `width:${Math.round((tc || 0) * 100)}%` })), h("span", { class: "mut" }, pct(tc)))); }))) : h("div", { class: "card empty" }, "Aucun apprenant validé. Les demandes arrivent dans l'onglet Inscriptions."));
+}
+function ficheApprenant(a) {
+  const c = h("div", {});
+  c.append(h("p", { class: "mut" }, [identifiantDe(a.email), a.telephone].filter(Boolean).join(" · ")));
+  vueNotesApprenant(c, a.id, "Notes"); vueCompetencesApprenant(c, a.id, "Compétences");
+  modal(nomComplet(a), c);
+}
+function exporterCSV() {
+  const esc = (v) => { const s = String(v ?? ""); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lignes = [["Nom", "Prénom", ...S.F.modules.map((m) => (m.code ? m.code + " " : "") + m.nom), "Moyenne générale", "Compétences acquises"]];
+  S.F.apprenants.forEach((a) => lignes.push([a.nom, a.prenom, ...S.F.modules.map((m) => { const v = moyModule(m.id, a.id); return v == null ? "" : fmt(v); }), moyGenerale(a.id) == null ? "" : fmt(moyGenerale(a.id)), pct(tauxComp(a.id))]));
+  const blob = new Blob(["﻿" + lignes.map((l) => l.map(esc).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const f = S.formations.find((x) => x.id === S.fid);
+  const lien = h("a", { href: URL.createObjectURL(blob), download: "Notes_" + (f.nom || "formation").replace(/[^\w-]+/g, "_") + ".csv" }); document.body.append(lien); lien.click(); lien.remove();
+}
+function vueSaisie(main) {
+  const mods = S.F.modules;
+  if (!mods.length) return main.append(h("h1", {}, "Saisir des notes"), h("div", { class: "card empty" }, "Créez d'abord un module dans l'onglet « Modules & référentiel »."));
+  if (!S.sel.module || !mods.some((m) => m.id === S.sel.module)) S.sel.module = (mods.find((m) => m.formateur_id === api.moi()) || mods[0]).id;
+  const selM = h("select", { style: "max-width:380px", onchange: (e) => { S.sel.module = e.target.value; S.sel.eval = null; rendre(); } }, mods.map((m) => h("option", { value: m.id, selected: m.id === S.sel.module }, (m.code ? m.code + " — " : "") + m.nom)));
+  const evs = S.F.evaluations.filter((e) => e.module_id === S.sel.module);
+  if (S.sel.eval && !evs.some((e) => e.id === S.sel.eval)) S.sel.eval = null;
+  main.append(h("h1", {}, "Saisir des notes"), h("label", {}, "Module"), selM);
+  // créer une évaluation
+  const t = h("input", { type: "text", placeholder: "Ex. Évaluation séance 2" }), d = h("input", { type: "date", value: new Date().toISOString().slice(0, 10) }), bar = h("input", { type: "number", value: 20, min: 1, step: 1 }), co = h("input", { type: "number", value: 1, min: 0.5, step: 0.5 });
+  const b = h("button", { class: "btn p", onclick: () => act(b, async () => { if (!t.value.trim()) throw new Error("Donnez un titre à l'évaluation."); const e = await api.creerEvaluation({ module_id: S.sel.module, titre: t.value.trim(), date_eval: d.value || null, bareme: Number(bar.value) || 20, coefficient: Number(co.value) || 1 }); S.sel.eval = e.id; await ouvrirFormation(); }) }, "Créer");
+  main.append(h("details", { class: "card", style: "margin-top:12px", open: !evs.length }, h("summary", { style: "cursor:pointer;font-weight:700" }, "+ Nouvelle évaluation"),
+    h("div", { class: "grid", style: "grid-template-columns:2fr 1fr 1fr 1fr;align-items:end" }, h("div", {}, h("label", {}, "Titre"), t), h("div", {}, h("label", {}, "Date"), d), h("div", {}, h("label", {}, "Noté sur"), bar), h("div", {}, h("label", {}, "Coefficient"), co)), h("div", { style: "margin-top:10px" }, b)));
+  if (!evs.length) return;
+  main.append(h("h2", {}, "Évaluations du module"), h("div", { class: "row" }, evs.map((e) => h("button", { class: "btn" + (S.sel.eval === e.id ? " p" : ""), onclick: () => { S.sel.eval = e.id; rendre(); } }, e.titre + " · " + dateFr(e.date_eval)))));
+  if (!S.sel.eval) return main.append(h("p", { class: "mut" }, "Choisissez une évaluation pour saisir les notes."));
+  const e = evs.find((x) => x.id === S.sel.eval);
+  const A = S.F.apprenants;
+  const lignes = A.map((a) => { const n = noteDe(e.id, a.id) || {};
+    const v = h("input", { type: "number", min: 0, max: e.bareme, step: 0.25, value: n.valeur ?? "", style: "max-width:110px", disabled: !!n.absent });
+    const ab = h("input", { type: "checkbox", checked: !!n.absent, onchange: () => { v.disabled = ab.checked; if (ab.checked) v.value = ""; } });
+    const cm = h("input", { type: "text", value: n.commentaire || "", placeholder: "Commentaire (facultatif)" });
+    return { a, v, ab, cm, n }; });
+  const zone = h("div", {});
+  const save = h("button", { class: "btn p", onclick: () => act(save, async () => {
+    const rows = [];
+    for (const l of lignes) {
+      const val = l.v.value === "" ? null : Number(String(l.v.value).replace(",", "."));
+      if (val != null && (isNaN(val) || val < 0 || val > e.bareme)) throw new Error(`Note invalide pour ${nomComplet(l.a)} (entre 0 et ${e.bareme}).`);
+      const chg = val !== (l.n.valeur ?? null) || l.ab.checked !== !!l.n.absent || l.cm.value.trim() !== (l.n.commentaire || "");
+      if (chg && (val != null || l.ab.checked || l.cm.value.trim() || l.n.evaluation_id)) rows.push({ evaluation_id: e.id, apprenant_id: l.a.id, valeur: l.ab.checked ? null : val, absent: l.ab.checked, commentaire: l.cm.value.trim(), modifie_le: new Date().toISOString() });
+    }
+    await api.enregistrerNotes(rows); await ouvrirFormation(); flash(document.querySelector("main"), rows.length + " note(s) enregistrée(s).");
+  }, zone) }, "Enregistrer les notes");
+  const edit = h("button", { class: "btn s", onclick: () => {
+    const t2 = h("input", { type: "text", value: e.titre }), d2 = h("input", { type: "date", value: e.date_eval || "" }), b2 = h("input", { type: "number", value: e.bareme, min: 1 }), c2 = h("input", { type: "number", value: e.coefficient, min: 0.5, step: 0.5 });
+    const md = modal("Modifier l'évaluation", h("div", {}, h("label", {}, "Titre"), t2, h("label", {}, "Date"), d2, h("label", {}, "Noté sur"), b2, h("label", {}, "Coefficient"), c2,
+      h("div", { class: "row", style: "margin-top:14px" }, h("button", { class: "btn p", onclick: (ev) => act(ev.target, async () => { await api.majEvaluation(e.id, { titre: t2.value.trim() || e.titre, date_eval: d2.value || null, bareme: Number(b2.value) || e.bareme, coefficient: Number(c2.value) || e.coefficient }); md.remove(); await ouvrirFormation(); }) }, "Enregistrer"),
+        h("button", { class: "btn d", onclick: (ev) => act(ev.target, async () => { if (!confirmer("Supprimer cette évaluation et toutes ses notes ?")) return; await api.supprimerEvaluation(e.id); S.sel.eval = null; md.remove(); await ouvrirFormation(); }) }, "Supprimer l'évaluation")))); } }, "Modifier / supprimer");
+  const mc = moyClasseEval(e.id);
+  main.append(zone, h("div", { class: "card", style: "margin-top:12px;padding:0" },
+    h("div", { class: "row", style: "justify-content:space-between;padding:14px 16px" }, h("div", {}, h("b", {}, e.titre), h("div", { class: "mut" }, `Noté sur ${e.bareme} · coefficient ${e.coefficient} · moyenne de la classe : ${mc == null ? "—" : fmt(mc, 1)}`)), edit),
+    A.length ? h("div", { style: "overflow-x:auto" }, h("table", {}, h("tr", {}, h("th", {}, "Apprenant"), h("th", {}, "Note / " + e.bareme), h("th", {}, "Absent"), h("th", {}, "Commentaire")),
+      lignes.map((l) => h("tr", {}, h("td", {}, nomComplet(l.a)), h("td", {}, l.v), h("td", {}, l.ab), h("td", {}, l.cm))))) : h("div", { class: "empty" }, "Aucun apprenant validé."),
+    h("div", { class: "sticky-save" }, save)));
+}
+function vueGrille(main) {
+  const C = S.F.competences;
+  main.append(h("h1", {}, "Valider les compétences"));
+  if (!C.length) return main.append(h("div", { class: "card empty" }, "Le référentiel est vide. Ajoutez des compétences dans « Modules & référentiel » (le référentiel AGAE s'importe en un clic)."));
+  const blocs = [...new Set(C.map((c) => c.bloc || "Compétences"))];
+  if (!S.sel.bloc || !blocs.includes(S.sel.bloc)) S.sel.bloc = blocs[0];
+  const selB = h("select", { style: "max-width:380px", onchange: (e) => { S.sel.bloc = e.target.value; rendre(); } }, blocs.map((b) => h("option", { value: b, selected: b === S.sel.bloc }, b)));
+  const cs = C.filter((c) => (c.bloc || "Compétences") === S.sel.bloc);
+  const A = S.F.apprenants;
+  main.append(h("p", { class: "mut" }, "Cliquez sur une case pour changer le niveau : — (non évalué) → EC (en cours) → A (acquis) → NA (non acquis). C'est enregistré tout de suite."),
+    h("div", { class: "row", style: "margin-bottom:10px" }, selB, ...Object.keys(NIVEAUX).map((k) => h("span", { class: "tag t-" + k }, COURT[k] + " = " + NIVEAUX[k]))));
+  const zone = h("div", {});
+  main.append(zone);
+  if (!A.length) return main.append(h("div", { class: "card empty" }, "Aucun apprenant validé."));
+  main.append(h("div", { class: "tw mx" }, h("table", {}, h("tr", {}, h("th", {}, "Apprenant"), cs.map((c) => h("th", { class: "v", title: c.intitule }, c.code)), h("th", {}, "Acquis")),
+    A.map((a) => { const tot = h("td", { class: "mut" }, cs.filter((c) => niveauDe(c.id, a.id) === "acquis").length + "/" + cs.length);
+      return h("tr", {}, h("td", {}, nomComplet(a)), cs.map((c) => { const n = niveauDe(c.id, a.id);
+        const td = h("td", { class: "c " + n, title: c.code + " — " + c.intitule + " : " + NIVEAUX[n], onclick: () => act(null, async () => {
+          const cur = niveauDe(c.id, a.id); const nx = CYCLE[(CYCLE.indexOf(cur) + 1) % CYCLE.length];
+          td.className = "c " + nx; td.textContent = COURT[nx];
+          await api.enregistrerValidation({ competence_id: c.id, apprenant_id: a.id, niveau: nx });
+          const v = S.F.validations.find((x) => x.competence_id === c.id && x.apprenant_id === a.id); v ? v.niveau = nx : S.F.validations.push({ competence_id: c.id, apprenant_id: a.id, niveau: nx });
+          tot.textContent = cs.filter((k) => niveauDe(k.id, a.id) === "acquis").length + "/" + cs.length; }, zone) }, COURT[n]); return td; }), tot); }))),
+    h("h2", {}, "Légende des codes"), h("div", { class: "tw" }, h("table", {}, cs.map((c) => h("tr", {}, h("td", { style: "width:90px;font-weight:700" }, c.code), h("td", {}, c.intitule))))));
+}
+function vueParametres(main) {
+  const f = S.formations.find((x) => x.id === S.fid);
+  const formateurs = [S.F.P[f.proprietaire], ...S.F.membres.filter((m) => m.role === "formateur" && m.statut === "valide").map((m) => S.F.P[m.user_id])].filter(Boolean);
+  main.append(h("h1", {}, "Modules & référentiel"));
+  // Modules
+  const lm = h("div", { class: "tw" }, h("table", {}, h("tr", {}, ["Code", "Nom du module", "Coef.", "Formateur", ""].map((t) => h("th", {}, t))),
+    S.F.modules.map((m) => { const code = h("input", { type: "text", value: m.code || "", style: "max-width:90px" }), nom = h("input", { type: "text", value: m.nom }), coef = h("input", { type: "number", value: m.coefficient, min: 0.5, step: 0.5, style: "max-width:80px" });
+      const fo = h("select", {}, h("option", { value: "" }, "—"), formateurs.map((p) => h("option", { value: p.id, selected: p.id === m.formateur_id }, nomComplet(p))));
+      return h("tr", {}, h("td", {}, code), h("td", {}, nom), h("td", {}, coef), h("td", {}, fo), h("td", { style: "white-space:nowrap" },
+        h("button", { class: "btn s", onclick: (e) => act(e.target, async () => { await api.majModule(m.id, { code: code.value.trim(), nom: nom.value.trim() || m.nom, coefficient: Number(coef.value) || 1, formateur_id: fo.value || null }); await ouvrirFormation(); }) }, "Enregistrer"), " ",
+        h("button", { class: "btn s d", onclick: (e) => act(e.target, async () => { if (!confirmer("Supprimer le module « " + m.nom + " » et toutes ses évaluations et notes ?")) return; await api.supprimerModule(m.id); await ouvrirFormation(); }) }, "Supprimer"))); })));
+  const nc = h("input", { type: "text", placeholder: "M1.6" }), nn = h("input", { type: "text", placeholder: "Nom du module" }), nco = h("input", { type: "number", value: 1, min: 0.5, step: 0.5 });
+  const nf = h("select", {}, formateurs.map((p) => h("option", { value: p.id, selected: p.id === api.moi() }, nomComplet(p))));
+  const bm = h("button", { class: "btn p", onclick: () => act(bm, async () => { if (!nn.value.trim()) throw new Error("Donnez un nom au module."); await api.creerModule({ formation_id: S.fid, code: nc.value.trim(), nom: nn.value.trim(), coefficient: Number(nco.value) || 1, formateur_id: nf.value || null, ordre: S.F.modules.length + 1 }); await ouvrirFormation(); }) }, "Ajouter le module");
+  main.append(h("h2", {}, "Modules (" + S.F.modules.length + ")"), S.F.modules.length ? lm : h("div", { class: "card empty" }, "Aucun module."),
+    h("div", { class: "card", style: "margin-top:10px" }, h("h3", {}, "Ajouter un module"), h("div", { class: "grid", style: "grid-template-columns:1fr 3fr 1fr 2fr;align-items:end" }, h("div", {}, h("label", {}, "Code"), nc), h("div", {}, h("label", {}, "Nom"), nn), h("div", {}, h("label", {}, "Coef."), nco), h("div", {}, h("label", {}, "Formateur"), nf)), h("div", { style: "margin-top:10px" }, bm)));
+  // Référentiel
+  const bi = h("button", { class: "btn", onclick: () => act(bi, async () => {
+    const exist = new Set(S.F.competences.map((c) => c.code)); const rows = AGAE.filter(([, code]) => !exist.has(code)).map(([b, code, int], i) => ({ formation_id: S.fid, bloc: BLOCS_AGAE[b], code, intitule: int, ordre: S.F.competences.length + i }));
+    if (!rows.length) throw new Error("Les 32 compétences AGAE sont déjà présentes."); await api.creerCompetences(rows); await ouvrirFormation(); }) }, "Importer le référentiel AGAE (32 compétences)");
+  const cb = h("input", { type: "text", placeholder: "Ex. Bloc 1 — Fonctionnement interne" }), cc = h("input", { type: "text", placeholder: "C.1.4.1" }), ci = h("input", { type: "text", placeholder: "Intitulé de la compétence" });
+  const cm = h("select", {}, h("option", { value: "" }, "—"), S.F.modules.map((m) => h("option", { value: m.id }, m.code || m.nom)));
+  const bc = h("button", { class: "btn p", onclick: () => act(bc, async () => { if (!cc.value.trim() || !ci.value.trim()) throw new Error("Code et intitulé obligatoires."); await api.creerCompetences([{ formation_id: S.fid, bloc: cb.value.trim(), code: cc.value.trim(), intitule: ci.value.trim(), module_id: cm.value || null, ordre: S.F.competences.length + 1 }]); await ouvrirFormation(); }) }, "Ajouter la compétence");
+  main.append(h("h2", {}, "Référentiel de compétences (" + S.F.competences.length + ")"), h("div", { class: "row", style: "margin-bottom:10px" }, bi),
+    S.F.competences.length ? h("div", { class: "tw" }, h("table", {}, h("tr", {}, ["Bloc", "Code", "Intitulé", "Module", ""].map((t) => h("th", {}, t))),
+      S.F.competences.map((c) => { const mo = h("select", { onchange: (e) => act(null, async () => { await api.majCompetence(c.id, { module_id: e.target.value || null }); c.module_id = e.target.value || null; }) }, h("option", { value: "" }, "—"), S.F.modules.map((m) => h("option", { value: m.id, selected: m.id === c.module_id }, m.code || m.nom)));
+        return h("tr", {}, h("td", { class: "mut" }, c.bloc || ""), h("td", { style: "font-weight:700;white-space:nowrap" }, c.code), h("td", {}, c.intitule), h("td", {}, mo),
+          h("td", {}, h("button", { class: "btn s d", onclick: (e) => act(e.target, async () => { if (!confirmer("Supprimer " + c.code + " et ses validations ?")) return; await api.supprimerCompetence(c.id); await ouvrirFormation(); }) }, "×"))); }))) : null,
+    h("div", { class: "card", style: "margin-top:10px" }, h("h3", {}, "Ajouter une compétence"), h("div", { class: "grid", style: "grid-template-columns:2fr 1fr 3fr 1fr;align-items:end" }, h("div", {}, h("label", {}, "Bloc"), cb), h("div", {}, h("label", {}, "Code"), cc), h("div", {}, h("label", {}, "Intitulé"), ci), h("div", {}, h("label", {}, "Module"), cm)), h("div", { style: "margin-top:10px" }, bc)));
+  // Formation
+  if (estProprio()) {
+    const fn = h("input", { type: "text", value: f.nom }), fo = h("input", { type: "text", value: f.organisme || "" }), fa = h("input", { type: "text", value: f.annee || "" }), fd = h("textarea", {}, f.description || ""), fdi = h("input", { type: "url", value: f.discord || "", placeholder: "https://discord.gg/…" });
+    const bf = h("button", { class: "btn p", onclick: () => act(bf, async () => { if (fdi.value.trim() && !okUrl(fdi.value.trim())) throw new Error("Le lien Discord doit commencer par https://"); await api.majFormation(f.id, { nom: fn.value.trim() || f.nom, organisme: fo.value.trim(), annee: fa.value.trim(), description: fd.value.trim(), discord: fdi.value.trim() }); await demarrer(); }) }, "Enregistrer");
+    const bd = h("button", { class: "btn d", onclick: () => act(bd, async () => { if (!confirmer("Supprimer DÉFINITIVEMENT la formation « " + f.nom + " » avec tous ses modules, notes et compétences ?")) return; await api.supprimerFormation(f.id); S.fid = null; await demarrer(); }) }, "Supprimer la formation");
+    main.append(h("h2", {}, "La formation"), h("div", { class: "card" }, h("div", { class: "grid" }, h("div", {}, h("label", {}, "Nom"), fn), h("div", {}, h("label", {}, "Organisme"), fo), h("div", {}, h("label", {}, "Année"), fa)), h("label", {}, "Description"), fd, h("label", {}, "Lien d'invitation du serveur Discord"), fdi,
+      h("p", { class: "mut" }, "Le lien Discord s'affiche sur l'accueil des apprenants et dans les messages d'accès. Dans Discord : clic droit sur le serveur › Inviter des gens › Modifier le lien › Expire : Jamais."),
+      h("p", { class: "mut" }, "Pour ajouter un formateur : il crée son compte en choisissant « Je suis formateur » et cette formation, puis vous validez sa demande dans l'onglet Inscriptions."),
+      h("div", { class: "row", style: "margin-top:10px" }, bf, bd)));
+  }
+}
+async function vueAdmin(main) {
+  main.append(h("h1", {}, "Administration"), h("p", { class: "mut" }, "Validez les comptes formateurs. Un formateur validé peut créer son propre espace de formation."));
+  const zone = h("div", { class: "empty" }, "Chargement…"); main.append(zone);
+  const [att, forms, fos] = await Promise.all([api.profilsEnAttente(), api.formations(), api.formateurs()]);
+  const P = Object.fromEntries(fos.map((p) => [p.id, p]));
+  zone.replaceWith(h("div", {}, h("h2", {}, "Comptes en attente (" + att.length + ")"),
+    att.length ? h("div", { class: "tw" }, h("table", {}, h("tr", {}, ["Nom", "E-mail", "Téléphone", "Profil", "Créé le", ""].map((t) => h("th", {}, t))),
+      att.map((p) => h("tr", {}, h("td", {}, h("b", {}, nomComplet(p))), h("td", {}, p.email), h("td", {}, p.telephone || ""), h("td", {}, p.role), h("td", {}, dateFr(p.cree_le)),
+        h("td", {}, h("button", { class: "btn s p", onclick: (e) => act(e.target, async () => { await api.majProfil(p.id, { statut: "valide" }); S.tab = "admin"; rendre(); }) }, "Valider"), " ",
+          h("button", { class: "btn s d", onclick: (e) => act(e.target, async () => { await api.majProfil(p.id, { statut: "refuse" }); S.tab = "admin"; rendre(); }) }, "Refuser")))))) : h("div", { class: "card empty" }, "Aucun compte en attente."),
+    h("h2", {}, "Toutes les formations (" + forms.length + ")"),
+    h("div", { class: "tw" }, h("table", {}, h("tr", {}, ["Formation", "Organisme", "Année", "Responsable"].map((t) => h("th", {}, t))), forms.map((f) => h("tr", {}, h("td", {}, h("b", {}, f.nom)), h("td", {}, f.organisme || ""), h("td", {}, f.annee || ""), h("td", {}, nomComplet(P[f.proprietaire]))))))));
+}
+
+async function ouvrirProfil() {
+  const p = await api.monProfil();
+  const nom = h("input", { type: "text", value: p.nom }), pre = h("input", { type: "text", value: p.prenom }), tel = h("input", { type: "tel", value: p.telephone || "" }), pw = h("input", { type: "password", placeholder: "Laisser vide pour ne pas changer" });
+  const zone = h("div", {});
+  const md = modal("Mon profil", h("div", {}, zone, h("p", { class: "mut" }, p.email), h("label", {}, "Nom"), nom, h("label", {}, "Prénom"), pre, h("label", {}, "Téléphone"), tel, h("label", {}, "Nouveau mot de passe"), pw,
+    h("div", { style: "margin-top:14px" }, h("button", { class: "btn p", onclick: (e) => act(e.target, async () => { await api.majProfil(p.id, { nom: nom.value.trim(), prenom: pre.value.trim(), telephone: tel.value.trim() }); if (pw.value) { if (pw.value.length < 6) throw new Error("6 caractères minimum."); await api.changerMdp(pw.value); } md.remove(); S.profil = await api.monProfil(); if (S.F) rendre(); }, zone) }, "Enregistrer"))));
+}
+
+/* ---------- Lancement ---------- */
+(async () => {
+  try {
+    if (DEMO) { api = apiDemo(); await api.seConnecterComme(api.comptes[0].id); }
+    else {
+      const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+      const sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+      api = apiSupabase(sb, createClient);
+      sb.auth.onAuthStateChange((ev) => { if (ev === "PASSWORD_RECOVERY") setTimeout(() => { ouvrirProfil().catch(() => { }); }, 300); });
+    }
+    await demarrer();
+  } catch (e) { console.error(e); $app().replaceChildren(h("div", { class: "auth" }, h("div", { class: "msg e" }, "Erreur au démarrage : " + traduire(e.message)))); }
+})();
+</script>
+</body>
+</html>
