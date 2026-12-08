@@ -90,6 +90,7 @@ const CYCLE = ["non_evalue", "en_cours", "acquis", "non_acquis"];
 const BLOCS_AGAE = { "1": "Bloc 1 — Fonctionnement interne", "2": "Bloc 2 — Suivi du personnel", "3": "Bloc 3 — Comptabilité et budget", "4": "Bloc 4 — Développement commercial" };
 
 /* ---------- petits outils ---------- */
+{ const ap = Element.prototype.append; Element.prototype.append = function (...k) { return ap.apply(this, k.filter((x) => x != null && x !== false)); }; }
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -449,7 +450,7 @@ async function ecranNouvelleFormation(vide) {
     h("p", { class: "mut" }, "Créez votre propre espace (vos modules, vos apprenants, vos notes), ou demandez à intervenir dans une formation existante."),
     h("div", { class: "grid" }, h("div", { class: "card" }, h("h3", {}, "Créer mon espace de formation"), h("label", {}, "Nom de la formation"), nom, h("label", {}, "Organisme"), org, h("label", {}, "Année"), an, h("div", { style: "margin-top:12px" }, b)),
       h("div", { class: "card" }, h("h3", {}, "Rejoindre une formation existante"), h("p", { class: "mut" }, "Le responsable de la formation validera votre demande."), sel, h("div", { style: "margin-top:12px" }, b2))),
-    vide ? null : h("button", { class: "btn", onclick: () => ouvrirFormation() }, "← Retour"));
+    vide ? "" : h("button", { class: "btn", onclick: () => ouvrirFormation() }, "← Retour"));
   app.append(barreDemo() || "", S.formationsAcc && S.formationsAcc.length ? entete() : h("header", {}, h("div", { class: "logo" }, "Élites Suivi"), h("div", { class: "sp" }), api.demo ? null : h("button", { class: "btn s", onclick: async () => { await api.deconnexion(); location.reload(); } }, "Déconnexion")), zone);
 }
 
@@ -778,7 +779,7 @@ function vueParametres(main) {
     S.F.competences.length ? h("div", { class: "tw" }, h("table", {}, h("tr", {}, ["Bloc", "Code", "Intitulé", "Module", ""].map((t) => h("th", {}, t))),
       S.F.competences.map((c) => { const mo = h("select", { onchange: (e) => act(null, async () => { await api.majCompetence(c.id, { module_id: e.target.value || null }); c.module_id = e.target.value || null; }) }, h("option", { value: "" }, "—"), S.F.modules.map((m) => h("option", { value: m.id, selected: m.id === c.module_id }, m.code || m.nom)));
         return h("tr", {}, h("td", { class: "mut" }, c.bloc || ""), h("td", { style: "font-weight:700;white-space:nowrap" }, c.code), h("td", {}, c.intitule), h("td", {}, mo),
-          h("td", {}, h("button", { class: "btn s d", onclick: (e) => act(e.target, async () => { if (!confirmer("Supprimer " + c.code + " et ses validations ?")) return; await api.supprimerCompetence(c.id); await ouvrirFormation(); }) }, "×"))); }))) : null,
+          h("td", {}, h("button", { class: "btn s d", onclick: (e) => act(e.target, async () => { if (!confirmer("Supprimer " + c.code + " et ses validations ?")) return; await api.supprimerCompetence(c.id); await ouvrirFormation(); }) }, "×"))); }))) : "",
     h("div", { class: "card", style: "margin-top:10px" }, h("h3", {}, "Ajouter une compétence"), h("div", { class: "grid", style: "grid-template-columns:2fr 1fr 3fr 1fr;align-items:end" }, h("div", {}, h("label", {}, "Bloc"), cb), h("div", {}, h("label", {}, "Code"), cc), h("div", {}, h("label", {}, "Intitulé"), ci), h("div", {}, h("label", {}, "Module"), cm)), h("div", { style: "margin-top:10px" }, bc)));
   // Formation
   if (estProprio()) {
