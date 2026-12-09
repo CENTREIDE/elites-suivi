@@ -84,6 +84,44 @@ const versEmail = (x) => { x = String(x || "").trim().toLowerCase(); return x.in
 const identifiantDe = (email) => String(email || "").endsWith("@" + CONFIG.DOMAINE_IDENTIFIANTS) ? email.split("@")[0] : email;
 const DEMO = !CONFIG.SUPABASE_URL;
 const AGAE = [["1","C.1.1.1","Organiser les procédures fonctionnelles et administratives du service"],["1","C.1.1.2","Définir des améliorations des procédures du service"],["1","C.1.2.1","Gérer l'agenda du service"],["1","C.1.2.2","Préparer les réunions internes et externes"],["1","C.1.2.3","Organiser la mise en œuvre des réunions"],["1","C.1.2.4","Organiser les déplacements professionnels en France et à l'étranger"],["1","C.1.3.1","Opérer les achats généraux"],["1","C.1.4.1","Élaborer ou participer à l'élaboration d'outils de pilotage"],["1","C.1.5.1","Conduire des recherches documentaires"],["1","C.1.5.2","Formaliser des documents professionnels numériques"],["2","C.2.1.1","Suivre les évolutions du droit social et du droit du travail"],["2","C.2.2.1","Formaliser les documents d'embauche et de départ des salariés"],["2","C.2.2.2","Gérer les dossiers individuels des salariés"],["2","C.2.3.1","Opérer le suivi des salariés, notamment en télétravail ou en situation de handicap"],["2","C.2.4.1","Administrer les données sur les temps de travail des salariés"],["2","C.2.5.1","Assurer le bon fonctionnement du CSE"],["2","C.2.5.2","Diffuser l'information sociale"],["3","C.3.1.1","Établir les factures clients"],["3","C.3.1.2","Suivre les paiements des clients"],["3","C.3.1.3","Traiter les factures des fournisseurs"],["3","C.3.2.1","Enregistrer les opérations comptables dans un logiciel"],["3","C.3.2.2","Effectuer le rapprochement bancaire"],["3","C.3.3.1","Déclarer la TVA"],["3","C.3.4.1","Préparer les données du bilan et du compte de résultat"],["3","C.3.4.2","Contribuer au budget prévisionnel"],["4","C.4.1.1","Réaliser l'accueil commercial physique, téléphonique et numérique"],["4","C.4.2.1","Prospecter de nouveaux clients à distance"],["4","C.4.3.1","Faire l'interface avec l'équipe commerciale"],["4","C.4.3.2","Rédiger des propositions commerciales"],["4","C.4.4.1","Assurer le suivi des clients"],["4","C.4.4.2","Traiter les données de suivi de l'activité commerciale"],["4","C.4.5.1","Produire le reporting de l'activité commerciale"]];
+const PROGRESSIONS = {
+  "M1.6": { label: "M1.6 — référentiel CCI (6 séances, 21 h)", seances: [
+    ["Découverte du tableur et des usages professionnels", "Interface du tableur, saisie et types de données, calculs simples, références absolues/relatives, mise en forme", 3.5],
+    ["Organiser et fiabiliser des données", "Structuration, SOMME, MOYENNE, MIN, MAX, NB, recopie et erreurs, mise en forme conditionnelle", 3.5],
+    ["Trier, filtrer et présenter les données", "Tri et filtres, tableau structuré, mise en page/PDF, graphiques simples", 3.5],
+    ["Calculs et synthèses intermédiaires", "SI et SI imbriqué, SOMME.SI, NB.SI, taux et évolutions, plages nommées, plusieurs feuilles", 3.5],
+    ["Construire un mini tableau de bord de suivi", "Regrouper des indicateurs, graphiques dynamiques simples, « pilotage = mesurer pour agir »", 3.5],
+    ["Exploiter des données et construire un tableau de bord avec TCD", "Extraction, tri/filtre/recherche, tableau croisé dynamique, tableau de bord automatisé, lecture synthétique", 3.5]] },
+  "M1.7": { label: "M1.7 — référentiel CCI (12 séances, 42 h)", seances: [
+    ["Introduction : rôle de l'information et outils numériques", "Types d'informations, sources, outils de veille et de partage, recherche fiable", 3.5],
+    ["Word : prise en main et mise en forme de base", "Interface, marges, saisie et correction, puces, tabulations, sauts", 3.5],
+    ["Word : structurer et hiérarchiser l'information", "Styles, titres, tableaux, images, SmartArt, sommaire, en-têtes et pieds de page", 3.5],
+    ["Word : rédaction professionnelle", "Courriers, comptes rendus, rapports, mise en page normalisée, modèles et thèmes", 3.5],
+    ["Word : automatisation et modèles", "QuickPart, champs, modèles, publipostage simple", 3.5],
+    ["Rechercher, synthétiser et citer l'information", "Méthode de recherche, fiabilité et citation des sources, reformulation et synthèse", 3.5],
+    ["PowerPoint : découverte et conception de diaporamas", "Interface, dispositions, images et graphiques, hiérarchie, lisibilité", 3.5],
+    ["PowerPoint : mise en page avancée et charte graphique", "Thèmes, masques, animations sobres, tableaux, SmartArt, graphiques Excel", 3.5],
+    ["Communiquer et diffuser efficacement", "Formats de diffusion, nommage, stockage, archivage, bonnes pratiques mail", 3.5],
+    ["Projet Word + PowerPoint + recherche d'information", "Sujet professionnel, dossier Word, diaporama de 5 diapositives", 3.5],
+    ["Présentation orale du projet et évaluation", "Oral de 5 à 10 min, évaluation du dossier et du diaporama", 3.5],
+    ["Consolidation et approfondissement", "Word avancé, PowerPoint avancé, partage et coédition en ligne", 3.5]] },
+  "CI": { label: "Commerce international — progression (15 séances, 60 h)", seances: [
+    ["S1 — C'est quoi le commerce international ?", "Importer, exporter, pourquoi les pays échangent, balance commerciale", 4],
+    ["S2 — Les acteurs d'une opération", "Vendeur, acheteur, transporteur, transitaire, douane, banque, assureur, CCI", 4],
+    ["S3 — Mayotte dans les échanges", "RUP, métropole / UE / pays tiers, TVA non applicable, octroi de mer, Longoni", 4],
+    ["S4 — Le transport international", "Maritime, aérien, routier, multimodal, conteneurs, coût/délai/sécurité", 4],
+    ["S5 — Les Incoterms (1) : le principe", "Frais et transfert de risque, EXW, FOB, CIF, DAP", 4],
+    ["S6 — Les Incoterms (2) : en pratique", "Les 11 Incoterms 2020, rédaction correcte, calcul du prix selon l'Incoterm", 4],
+    ["S7 — L'offre et la facture internationale", "Demande de prix, facture pro forma, facture commerciale, mentions obligatoires", 4],
+    ["S8 — La liasse documentaire (1)", "Facture, liste de colisage, connaissement, LTA", 4],
+    ["S9 — La liasse documentaire (2)", "Certificat d'origine, assurance, dossier d'expédition complet", 4],
+    ["S10 — Évaluation intermédiaire et remédiation", "Séquences 1 et 2", 4],
+    ["S11 — Le dédouanement", "Déclaration en douane, code SH, droits et taxes", 4],
+    ["S12 — Le paiement international", "Virement, remise documentaire, crédit documentaire", 4],
+    ["S13 — Le risque de non-paiement", "Causes d'impayé, prévention, relances", 4],
+    ["S14 — Les salons internationaux", "Types de salons, préparation, rétroplanning", 4],
+    ["S15 — Évaluation finale et bilan", "Toute la chaîne import-export", 4]] },
+};
 const NIVEAUX = { non_evalue: "Non évalué", non_acquis: "Non acquis", en_cours: "En cours", acquis: "Acquis" };
 const COURT = { non_evalue: "—", non_acquis: "NA", en_cours: "EC", acquis: "A" };
 const CYCLE = ["non_evalue", "en_cours", "acquis", "non_acquis"];
@@ -111,6 +149,10 @@ const pct = (n) => n == null ? "—" : Math.round(n * 100) + " %";
 const dateFr = (d) => d ? new Date(d).toLocaleDateString("fr-FR") : "";
 const nomComplet = (p) => p ? `${(p.nom || "").toUpperCase()} ${p.prenom || ""}`.trim() || p.email : "Inconnu";
 const classeNote = (v) => v == null ? "" : v >= 12 ? "n-ok" : v >= 10 ? "n-mid" : "n-ko";
+function dureeEntre(a, b) { const m = (t) => { const x = /^(\d{1,2})[:hH](\d{2})?$/.exec(String(t || "").trim()); return x ? Number(x[1]) * 60 + Number(x[2] || 0) : null; }; const d = m(b) - m(a); return m(a) == null || m(b) == null || d <= 0 ? 0 : Math.round(d / 15) / 4; }
+const fmtH = (h) => { h = Number(h) || 0; const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return hh + " h" + (mm ? " " + String(mm).padStart(2, "0") : ""); };
+const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const nomMois = (k) => { const [y, m] = k.split("-"); return MOIS[Number(m) - 1] + " " + y; };
 const okUrl = (u) => typeof u === "string" && u.startsWith("https://");
 function traduire(m) {
   const t = String(m || "");
@@ -184,6 +226,10 @@ function apiSupabase(sb, createClient) {
     async supprimerNote(eid, aid) { await T(sb.from("notes").delete().eq("evaluation_id", eid).eq("apprenant_id", aid)); },
     async validations(cids) { const q = inn(sb.from("validations").select("*"), "competence_id", cids); return q ? T(q) : []; },
     async enregistrerValidation(r) { await T(sb.from("validations").upsert({ ...r, valide_par: me, modifie_le: new Date().toISOString() }, { onConflict: "competence_id,apprenant_id" })); },
+    async seances(fid) { return T(sb.from("seances").select("*").eq("formation_id", fid).order("ordre")); },
+    async creerSeances(rows) { if (rows.length) await T(sb.from("seances").insert(rows)); },
+    async majSeance(id, f) { await T(sb.from("seances").update(f).eq("id", id)); },
+    async supprimerSeance(id) { await T(sb.from("seances").delete().eq("id", id)); },
     async publications(fid) { return T(sb.from("publications").select("*").eq("formation_id", fid).order("cree_le", { ascending: false })); },
     async creerPublication(p) { await T(sb.from("publications").insert({ ...p, auteur: me })); },
     async supprimerPublication(id) { await T(sb.from("publications").delete().eq("id", id)); },
@@ -257,6 +303,10 @@ function apiDemo() {
     async supprimerNote(eid, aid) { D.notes = D.notes.filter((n) => !(n.evaluation_id === eid && n.apprenant_id === aid)); },
     async validations(cids) { return wait(D.validations.filter((v) => cids.includes(v.competence_id) && (v.apprenant_id === me || estFormateurDe(fDeComp(v.competence_id))))); },
     async enregistrerValidation(r) { need(estFormateurDe(fDeComp(r.competence_id))); const v = D.validations.find((x) => x.competence_id === r.competence_id && x.apprenant_id === r.apprenant_id); const row = { ...r, valide_par: me, modifie_le: new Date().toISOString() }; v ? Object.assign(v, row) : D.validations.push(row); },
+    async seances(fid) { return wait(D.seances.filter((s) => s.formation_id === fid).sort((a, b) => a.ordre - b.ordre)); },
+    async creerSeances(rows) { rows.forEach((r) => { need(estFormateurDe(r.formation_id)); D.seances.push({ id: uid(), formateur_id: me, statut: "prevue", duree: 0, duree_prevue: 0, contenu: "", compte_rendu: "", heure_debut: "", heure_fin: "", date_seance: null, ...r }); }); },
+    async majSeance(id, f) { Object.assign(D.seances.find((x) => x.id === id), f); },
+    async supprimerSeance(id) { D.seances = D.seances.filter((x) => x.id !== id); },
     async publications(fid) { return wait(D.publications.filter((p) => p.formation_id === fid).sort((a, b) => b.cree_le.localeCompare(a.cree_le))); },
     async creerPublication(p) { need(estFormateurDe(p.formation_id)); D.publications.push({ id: uid(), ...p, auteur: me, cree_le: new Date().toISOString() }); },
     async supprimerPublication(id) { D.publications = D.publications.filter((x) => x.id !== id); },
@@ -293,7 +343,11 @@ function seedDemo() {
     { id: uid(), formation_id: form.id, module_id: m16.id, type: "support", titre: "Cours — Construire un tableau de bord sous Excel", contenu: "Support de cours de la séance (PDF).", url: "https://centre-ide.yt/", auteur: admin.id, cree_le: "2026-12-08T15:00:00Z" },
     { id: uid(), formation_id: form.id, module_id: null, type: "lien", titre: "Fiche officielle du titre AGAE (France Compétences)", contenu: "Les 4 blocs, les épreuves et les compétences du titre.", url: "https://www.francecompetences.fr/recherche/rncp/36390/", auteur: admin.id, cree_le: "2026-12-01T09:00:00Z" },
   ];
-  return { profils: [admin, f2, f3, ...apps, nouveau], formations: [form, form2], membres, modules, competences, evaluations: evals, notes, validations, publications,
+  const seances = [];
+  [[m16, "M1.6", [["2026-10-15", "13:00", "16:30"], ["2026-10-22", "13:00", "16:30"], ["2026-10-29", "13:00", "16:30"], ["2026-11-19", "13:00", "16:30"], ["2026-12-09", "13:00", "16:30"]]], [ci, "CI", [["2026-11-24", "08:00", "12:00"], ["2026-11-26", "08:00", "12:00"], ["2026-12-01", "08:00", "12:00"], ["2026-12-03", "08:00", "15:30"]]], [m17, "M1.7", [["2026-11-05", "13:00", "16:30"], ["2026-11-12", "13:00", "16:30"]]]].forEach(([mod, code, faites]) => {
+    PROGRESSIONS[code].seances.forEach(([t, c, d], i) => { const f = faites[i]; seances.push({ id: uid(), formation_id: form.id, module_id: mod.id, formateur_id: admin.id, ordre: i + 1, titre: t, contenu: c, duree_prevue: d,
+      statut: f ? "realisee" : "prevue", date_seance: f ? f[0] : null, heure_debut: f ? f[1] : "", heure_fin: f ? f[2] : "", duree: f ? dureeEntre(f[1], f[2]) - (f[2] === "15:30" ? 1 : 0) : 0, compte_rendu: "" }); }); });
+  return { profils: [admin, f2, f3, ...apps, nouveau], formations: [form, form2], membres, modules, competences, evaluations: evals, notes, validations, publications, seances,
     comptesDemo: [{ id: admin.id, label: "Mahamoud — administrateur" }, { id: f2.id, label: "Soifa — formatrice invitée" }, { id: apps[1].id, label: "Fatima — apprenante" }, { id: apps[5].id, label: "Kamal — apprenant" }, { id: nouveau.id, label: "Nourdine — inscrit, en attente" }, { id: f3.id, label: "Nassim — formateur en attente" }] };
 }
 
@@ -304,7 +358,7 @@ let api;
 const S = { profil: null, formations: [], adhesions: [], fid: null, mode: null, tab: null, F: null, sel: {} };
 
 async function chargerFormation(fid) {
-  const [modules, competences, membres, publications] = await Promise.all([api.modules(fid), api.competences(fid), api.membres(fid), api.publications(fid)]);
+  const [modules, competences, membres, publications, seances] = await Promise.all([api.modules(fid), api.competences(fid), api.membres(fid), api.publications(fid), api.seances(fid).catch(() => [])]);
   const evaluations = await api.evaluations(modules.map((m) => m.id));
   const [notes, validations] = await Promise.all([api.notes(evaluations.map((e) => e.id)), api.validations(competences.map((c) => c.id))]);
   const f = S.formations.find((x) => x.id === fid);
@@ -313,7 +367,8 @@ async function chargerFormation(fid) {
   evaluations.forEach((e) => { e.bareme = Number(e.bareme); e.coefficient = Number(e.coefficient); });
   modules.forEach((m) => m.coefficient = Number(m.coefficient));
   notes.forEach((n) => n.valeur = n.valeur == null ? null : Number(n.valeur));
-  S.F = { modules, competences, membres, publications, evaluations, notes, validations, P,
+  seances.forEach((s) => { s.duree = Number(s.duree) || 0; s.duree_prevue = Number(s.duree_prevue) || 0; });
+  S.F = { modules, competences, membres, publications, evaluations, notes, validations, P, seances,
     apprenants: membres.filter((m) => m.role === "apprenant" && m.statut === "valide").map((m) => P[m.user_id]).filter(Boolean).sort((a, b) => nomComplet(a).localeCompare(nomComplet(b))) };
 }
 const noteDe = (eid, aid) => S.F.notes.find((n) => n.evaluation_id === eid && n.apprenant_id === aid);
@@ -462,8 +517,8 @@ async function ouvrirFormation() {
 }
 
 const ONGLETS = {
-  apprenant: [["accueil", "Accueil"], ["notes", "Mes notes"], ["competences", "Mes compétences"], ["infos", "Infos & supports"]],
-  formateur: [["accueil", "Vue d'ensemble"], ["inscriptions", "Inscriptions"], ["apprenants", "Apprenants"], ["saisie", "Saisir des notes"], ["grille", "Compétences"], ["infos", "Publications"], ["parametres", "Modules & référentiel"]],
+  apprenant: [["accueil", "Accueil"], ["notes", "Mes notes"], ["competences", "Mes compétences"], ["progression", "Progression"], ["infos", "Infos & supports"]],
+  formateur: [["accueil", "Vue d'ensemble"], ["inscriptions", "Inscriptions"], ["apprenants", "Apprenants"], ["saisie", "Saisir des notes"], ["grille", "Compétences"], ["seances", "Séances & heures"], ["infos", "Publications"], ["parametres", "Modules & référentiel"]],
 };
 function rendre() {
   const tabs = ONGLETS[S.mode].slice();
@@ -477,7 +532,7 @@ function rendre() {
   const f = S.formations.find((x) => x.id === S.fid);
   main.append(h("div", { class: "mut", style: "margin-bottom:12px" }, [f.nom, f.organisme, f.annee].filter(Boolean).join(" · ")));
   const V = { accueil: S.mode === "apprenant" ? vueAccueilApprenant : vueAccueilFormateur, notes: () => vueNotesApprenant(main, api.moi()), competences: () => vueCompetencesApprenant(main, api.moi()), infos: vueInfos,
-    inscriptions: vueInscriptions, apprenants: vueApprenants, saisie: vueSaisie, grille: vueGrille, parametres: vueParametres, admin: vueAdmin };
+    inscriptions: vueInscriptions, seances: vueSeances, progression: vueProgressionApprenant, apprenants: vueApprenants, saisie: vueSaisie, grille: vueGrille, parametres: vueParametres, admin: vueAdmin };
   V[S.tab](main);
 }
 
@@ -572,6 +627,112 @@ function vueInfos(main) {
       h("p", { class: "mut" }, "Pour un support : déposez le fichier sur Google Drive ou OneDrive, partagez-le en lecture, et collez le lien ici."), b));
   }
   main.append(h("div", { class: "row", style: "margin:6px 0 12px" }, filtre), liste); dessiner();
+}
+
+/* ---------- Séances : progression et heures ---------- */
+const libMod = (m) => m ? (m.code ? m.code + " — " : "") + m.nom : "—";
+function vueProgressionApprenant(main) {
+  main.append(h("h1", {}, "Progression de la formation"), h("p", { class: "mut" }, "Les séances faites et celles qui arrivent, module par module."));
+  const mods = S.F.modules.filter((m) => S.F.seances.some((s) => s.module_id === m.id));
+  if (!mods.length) return main.append(h("div", { class: "card empty" }, "La progression n'est pas encore publiée."));
+  for (const m of mods) {
+    const ss = S.F.seances.filter((s) => s.module_id === m.id); const faites = ss.filter((s) => s.statut === "realisee");
+    const t = ss.length ? faites.length / ss.length : 0;
+    main.append(h("div", { class: "card" }, h("div", { class: "row", style: "justify-content:space-between" }, h("b", {}, libMod(m)), h("span", { class: "mut" }, faites.length + " / " + ss.length + " séances faites")),
+      h("div", { class: "bar", style: "margin:8px 0" }, h("i", { style: `width:${Math.round(t * 100)}%` })),
+      h("table", {}, ss.map((s, i) => h("tr", {}, h("td", { style: "width:34px;color:var(--mut)" }, i + 1), h("td", {}, h("b", {}, s.titre), s.statut === "realisee" && s.compte_rendu ? h("div", { class: "mut", style: "white-space:pre-wrap" }, s.compte_rendu) : s.contenu ? h("div", { class: "mut" }, s.contenu) : null),
+        h("td", { style: "width:150px;text-align:right" }, s.statut === "realisee" ? h("span", { class: "tag t-acquis" }, "Faite" + (s.date_seance ? " le " + dateFr(s.date_seance) : "")) : h("span", { class: "tag t-non_evalue" }, "À venir")))))));
+  }
+}
+function modalSeance(s, moduleId) {
+  const n = !s; s = s || { module_id: moduleId, titre: "", contenu: "", duree_prevue: 0, statut: "realisee", date_seance: new Date().toISOString().slice(0, 10), heure_debut: "", heure_fin: "", duree: 0, compte_rendu: "" };
+  const mod = h("select", {}, S.F.modules.map((m) => h("option", { value: m.id, selected: m.id === s.module_id }, libMod(m))));
+  const titre = h("input", { type: "text", value: s.titre, placeholder: "Ex. Séance 3 — Trier, filtrer et présenter les données" });
+  const contenu = h("textarea", { placeholder: "Contenu prévu (facultatif)" }, s.contenu || "");
+  const st = h("select", {}, h("option", { value: "realisee", selected: s.statut === "realisee" }, "Réalisée"), h("option", { value: "prevue", selected: s.statut !== "realisee" }, "Prévue (pas encore faite)"));
+  const date = h("input", { type: "date", value: s.date_seance || "" }), deb = h("input", { type: "time", value: s.heure_debut || "" }), fin = h("input", { type: "time", value: s.heure_fin || "" });
+  const dur = h("input", { type: "number", min: 0, step: 0.25, value: s.statut === "realisee" ? s.duree : (s.duree || "") });
+  const prev = h("input", { type: "number", min: 0, step: 0.25, value: s.duree_prevue || "" });
+  const cr = h("textarea", { placeholder: "Ce qui a été fait, où en est le groupe, ce qui reste à voir…" }, s.compte_rendu || "");
+  const calc = () => { const d = dureeEntre(deb.value, fin.value); if (d) dur.value = d; };
+  deb.addEventListener("change", calc); fin.addEventListener("change", calc);
+  const blocR = h("div", {}, h("div", { class: "grid", style: "grid-template-columns:repeat(4,minmax(0,1fr));gap:10px" }, h("div", {}, h("label", {}, "Date"), date), h("div", {}, h("label", {}, "Début"), deb), h("div", {}, h("label", {}, "Fin"), fin), h("div", {}, h("label", {}, "Heures dispensées"), dur)),
+    h("p", { class: "mut" }, "La durée se calcule toute seule avec le début et la fin. Corrigez-la s'il y a eu une pause déjeuner (ex. 8h–15h30 avec 1 h de pause = 6,5 h)."), h("label", {}, "Compte rendu de séance (visible par les apprenants)"), cr);
+  const maj = () => blocR.style.display = st.value === "realisee" ? "" : "none"; st.addEventListener("change", maj); maj();
+  const zone = h("div", {});
+  const md = modal(n ? "Nouvelle séance" : "Séance", h("div", {}, zone, h("div", { class: "grid", style: "grid-template-columns:2fr 1fr;gap:10px" }, h("div", {}, h("label", {}, "Module"), mod), h("div", {}, h("label", {}, "Statut"), st)),
+    h("label", {}, "Titre de la séance"), titre, h("label", {}, "Contenu prévu"), contenu, h("label", {}, "Durée prévue (h)"), prev, blocR,
+    h("div", { class: "row", style: "margin-top:14px" }, h("button", { class: "btn p", onclick: (e) => act(e.target, async () => {
+      if (!titre.value.trim()) throw new Error("Donnez un titre à la séance.");
+      const real = st.value === "realisee"; const d = Number(String(dur.value).replace(",", ".")) || 0;
+      if (real && !date.value) throw new Error("Indiquez la date de la séance.");
+      if (real && !d) throw new Error("Indiquez les heures dispensées (ou le début et la fin).");
+      const f = { module_id: mod.value, titre: titre.value.trim(), contenu: contenu.value.trim(), duree_prevue: Number(String(prev.value).replace(",", ".")) || 0, statut: st.value,
+        date_seance: real ? date.value : null, heure_debut: real ? deb.value : "", heure_fin: real ? fin.value : "", duree: real ? d : 0, compte_rendu: real ? cr.value.trim() : "" };
+      if (n) { const ord = Math.max(0, ...S.F.seances.filter((x) => x.module_id === mod.value).map((x) => x.ordre)) + 1; await api.creerSeances([{ ...f, formation_id: S.fid, ordre: ord }]); }
+      else await api.majSeance(s.id, f);
+      md.remove(); await ouvrirFormation(); }, zone) }, "Enregistrer"),
+      n ? null : h("button", { class: "btn d", onclick: (e) => act(e.target, async () => { if (!confirmer("Supprimer cette séance ?")) return; await api.supprimerSeance(s.id); md.remove(); await ouvrirFormation(); }, zone) }, "Supprimer"))));
+}
+function vueSeances(main) {
+  const mods = S.F.modules;
+  main.append(h("h1", {}, "Séances & heures"), h("p", { class: "mut" }, "Chargez la progression de chaque module, puis marquez les séances faites avec leur date et leurs horaires. Les heures dispensées se totalisent par mois."));
+  if (!mods.length) return main.append(h("div", { class: "card empty" }, "Créez d'abord un module dans « Modules & référentiel »."));
+  if (!S.sel.smod || !mods.some((m) => m.id === S.sel.smod)) S.sel.smod = (mods.find((m) => m.formateur_id === api.moi()) || mods[0]).id;
+  const m = mods.find((x) => x.id === S.sel.smod);
+  const ss = S.F.seances.filter((s) => s.module_id === m.id).sort((a, b) => a.ordre - b.ordre);
+  const real = ss.filter((s) => s.statut === "realisee"), hr = real.reduce((t, s) => t + s.duree, 0), hp = ss.reduce((t, s) => t + (s.duree_prevue || 0), 0);
+  const selM = h("select", { style: "max-width:380px", onchange: (e) => { S.sel.smod = e.target.value; rendre(); } }, mods.map((x) => h("option", { value: x.id, selected: x.id === m.id }, libMod(x))));
+  main.append(h("div", { class: "row", style: "align-items:flex-end" }, h("div", { style: "flex:1;min-width:240px" }, h("label", {}, "Module dispensé"), selM),
+    h("button", { class: "btn p", onclick: () => modalSeance(null, m.id) }, "+ Séance réalisée")),
+    h("div", { class: "grid", style: "margin:14px 0" },
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Séances faites"), h("div", { class: "v" }, real.length + " / " + ss.length)),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Heures dispensées"), h("div", { class: "v" }, fmtH(hr)), hp ? h("div", { class: "mut" }, "sur " + fmtH(hp) + " prévues") : null),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Avancement"), h("div", { class: "v" }, hp ? Math.round(Math.min(1, hr / hp) * 100) + " %" : "—"), h("div", { class: "bar" }, h("i", { style: `width:${hp ? Math.round(Math.min(1, hr / hp) * 100) : 0}%` })))));
+  // import
+  const preset = Object.entries(PROGRESSIONS).find(([k]) => (m.code || "").toUpperCase() === k);
+  const ta = h("textarea", { placeholder: "Une séance par ligne : Titre ; durée prévue en heures\nSéance 1 — Découverte du tableur ; 3,5\nSéance 2 — Organiser les données ; 3,5" });
+  const zi = h("div", {});
+  const bImp = h("button", { class: "btn", onclick: () => act(bImp, async () => {
+    const lignes = ta.value.split("\n").map((l) => l.trim()).filter(Boolean); if (!lignes.length) throw new Error("Collez au moins une ligne.");
+    const base = Math.max(0, ...ss.map((x) => x.ordre));
+    await api.creerSeances(lignes.map((l, i) => { const [t, d] = l.split(";"); return { formation_id: S.fid, module_id: m.id, ordre: base + i + 1, titre: t.trim(), duree_prevue: Number(String(d || "").replace(",", ".").replace(/[^0-9.]/g, "")) || 0, statut: "prevue" }; }));
+    await ouvrirFormation(); }, zi) }, "Ajouter ces séances");
+  const bPre = preset ? h("button", { class: "btn p", onclick: () => act(bPre, async () => {
+    if (ss.length && !confirmer("Ce module a déjà des séances. Ajouter quand même la progression ?")) return;
+    const base = Math.max(0, ...ss.map((x) => x.ordre));
+    await api.creerSeances(preset[1].seances.map(([t, c, d], i) => ({ formation_id: S.fid, module_id: m.id, ordre: base + i + 1, titre: t, contenu: c, duree_prevue: d, statut: "prevue" })));
+    await ouvrirFormation(); }, zi) }, "Charger : " + preset[1].label) : null;
+  main.append(h("details", { class: "card", open: !ss.length }, h("summary", { style: "cursor:pointer;font-weight:700" }, "Charger une progression pédagogique"),
+    zi, preset ? h("div", { style: "margin:10px 0" }, bPre, h("p", { class: "mut" }, "Charge les séances prévues de ce module. Vous pourrez ensuite modifier chaque titre.")) : null,
+    h("label", {}, "Ou collez votre propre progression"), ta, h("div", { style: "margin-top:8px" }, bImp)));
+  // table
+  main.append(h("h2", {}, "Progression — " + libMod(m)), ss.length ? h("div", { class: "tw" }, h("table", {}, h("tr", {}, ["N°", "Séance", "Prévu", "Statut", "Date", "Horaire", "Heures", ""].map((t) => h("th", {}, t))),
+    ss.map((s, i) => h("tr", {}, h("td", { class: "mut" }, i + 1), h("td", {}, h("b", {}, s.titre), s.contenu ? h("div", { class: "mut" }, s.contenu) : null), h("td", { class: "mut", style: "white-space:nowrap" }, s.duree_prevue ? fmtH(s.duree_prevue) : "—"),
+      h("td", {}, s.statut === "realisee" ? h("span", { class: "tag t-acquis" }, "Faite") : h("span", { class: "tag t-non_evalue" }, "Prévue")), h("td", { style: "white-space:nowrap" }, dateFr(s.date_seance)),
+      h("td", { style: "white-space:nowrap" }, s.heure_debut && s.heure_fin ? s.heure_debut + " – " + s.heure_fin : ""), h("td", { style: "white-space:nowrap;font-weight:700" }, s.statut === "realisee" ? fmtH(s.duree) : ""),
+      h("td", { style: "white-space:nowrap" }, s.statut !== "realisee" ? h("button", { class: "btn s p", onclick: () => modalSeance({ ...s, statut: "realisee", date_seance: new Date().toISOString().slice(0, 10), duree: s.duree_prevue }) }, "Marquer faite") : null, " ",
+        h("button", { class: "btn s", onclick: () => modalSeance(s) }, "Modifier")))))) : h("div", { class: "card empty" }, "Aucune séance pour ce module."));
+  // monthly hours
+  const moi = api.moi();
+  const filtre = S.sel.hfiltre || "moi";
+  const selF = h("select", { style: "max-width:260px", onchange: (e) => { S.sel.hfiltre = e.target.value; rendre(); } }, h("option", { value: "moi", selected: filtre === "moi" }, "Mes heures"), h("option", { value: "tous", selected: filtre === "tous" }, "Tous les formateurs"));
+  const R = S.F.seances.filter((s) => s.statut === "realisee" && s.date_seance && (filtre === "tous" || s.formateur_id === moi));
+  const moisK = [...new Set(R.map((s) => s.date_seance.slice(0, 7)))].sort().reverse();
+  const modsH = mods.filter((x) => R.some((s) => s.module_id === x.id));
+  const somme = (k, mid) => R.filter((s) => s.date_seance.startsWith(k) && (!mid || s.module_id === mid)).reduce((t, s) => t + s.duree, 0);
+  const exp = h("button", { class: "btn", onclick: () => {
+    const esc = (v) => { const x = String(v ?? ""); return /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+    const L = [["Date", "Module", "Séance", "Début", "Fin", "Heures", "Formateur"]];
+    R.slice().sort((a, b) => a.date_seance.localeCompare(b.date_seance)).forEach((s) => L.push([dateFr(s.date_seance), libMod(mods.find((x) => x.id === s.module_id)), s.titre, s.heure_debut, s.heure_fin, String(s.duree).replace(".", ","), nomComplet(S.F.P[s.formateur_id])]));
+    const blob = new Blob(["\ufeff" + L.map((l) => l.map(esc).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const a = h("a", { href: URL.createObjectURL(blob), download: "Heures_dispensees.csv" }); document.body.append(a); a.click(); a.remove(); } }, "⬇ Exporter le détail (Excel)");
+  main.append(h("h2", {}, "Heures dispensées par mois"), h("div", { class: "row", style: "margin-bottom:10px" }, selF, exp),
+    moisK.length ? h("div", { class: "tw" }, h("table", {}, h("tr", {}, h("th", {}, "Mois"), modsH.map((x) => h("th", {}, x.code || x.nom)), h("th", {}, "Total"), h("th", {}, "Séances")),
+      moisK.map((k) => h("tr", {}, h("td", {}, h("b", {}, nomMois(k))), modsH.map((x) => { const v = somme(k, x.id); return h("td", {}, v ? fmtH(v) : "—"); }), h("td", { style: "font-weight:800;color:var(--navy)" }, fmtH(somme(k))),
+        h("td", { class: "mut" }, R.filter((s) => s.date_seance.startsWith(k)).map((s) => dateFr(s.date_seance).slice(0, 5)).sort().join(", ")))),
+      h("tr", {}, h("td", {}, h("b", {}, "Total")), modsH.map((x) => h("td", { style: "font-weight:700" }, fmtH(R.filter((s) => s.module_id === x.id).reduce((t, s) => t + s.duree, 0)))), h("td", { style: "font-weight:800;color:var(--navy)" }, fmtH(R.reduce((t, s) => t + s.duree, 0))), h("td", {}))))
+      : h("div", { class: "card empty" }, "Aucune séance réalisée pour l'instant."));
 }
 
 /* ---------- Vues FORMATEUR ---------- */
