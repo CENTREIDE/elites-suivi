@@ -181,12 +181,14 @@ function apiSupabase(sb, createClient) {
     moi: () => me,
     async connexion(email, pw) { const d = await T(sb.auth.signInWithPassword({ email: versEmail(email), password: pw })); me = d.user.id; },
     async doitChangerMdp() { const { data } = await sb.auth.getUser(); return !!data.user?.user_metadata?.mdp_provisoire; },
+    async etatEmail() { const { data } = await sb.auth.getUser(); const u = data.user || {}; return { email: u.email || "", nouveau: u.new_email || "", provisoire: !!u.user_metadata?.mdp_provisoire }; },
+    async activer(email, pw) { const f = { email: email }; if (pw) { f.password = pw; f.data = { mdp_provisoire: false }; } await T(sb.auth.updateUser(f, { emailRedirectTo: location.href.split("#")[0].split("?")[0] })); },
+    async renvoyerActivation(email) { await T(sb.auth.resend({ type: "email_change", email })); },
     async creerCompteApprenant(c) {
       const tmp = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "tmp-" + Math.random() } });
-      const d = await T(tmp.auth.signUp({ email: versEmail(c.identifiant), password: c.password, options: { data: { nom: c.nom, prenom: c.prenom, telephone: "", role: "apprenant", formation_id: c.formation_id, mdp_provisoire: true } } }));
-      if (!d.user || (d.user.identities && d.user.identities.length === 0)) throw new Error("L'identifiant " + c.identifiant + " existe déjà.");
-      if (!d.session) throw new Error("Désactivez « Confirm email » dans Supabase (Authentication › Sign In / Providers), puis recommencez.");
-      await tmp.auth.signOut().catch(() => { });
+      const d = await T(tmp.auth.signUp({ email: c.email || versEmail(c.identifiant), password: c.password, options: { emailRedirectTo: location.href.split("#")[0].split("?")[0], data: { nom: c.nom, prenom: c.prenom, telephone: "", role: "apprenant", formation_id: c.formation_id, mdp_provisoire: true } } }));
+      if (!d.user || (d.user.identities && d.user.identities.length === 0)) throw new Error("Un compte existe déjà avec " + (c.email || c.identifiant) + ".");
+      if (d.session) await tmp.auth.signOut().catch(() => { });
       await T(sb.from("membres").update({ statut: "valide" }).eq("formation_id", c.formation_id).eq("user_id", d.user.id));
       return d.user.id;
     },
@@ -270,9 +272,13 @@ function apiDemo() {
     async seConnecterComme(id) { me = id; },
     async connexion(email) { const p = D.profils.find((x) => x.email.toLowerCase() === versEmail(email)); if (!p) throw new Error("Identifiant ou mot de passe incorrect."); me = p.id; },
     async doitChangerMdp() { return !!(prof(me) || {}).mdp_provisoire; },
+    async etatEmail() { const p = prof(me) || {}; return { email: p.email, nouveau: p.nouvel_email || "", provisoire: !!p.mdp_provisoire }; },
+    async activer(email, pw) { const p = prof(me); p.nouvel_email = email; if (pw) p.mdp_provisoire = false; },
+    async renvoyerActivation() {},
+    async simulerClic() { const p = prof(me); if (p.nouvel_email) { p.email = p.nouvel_email; p.nouvel_email = ""; } },
     async creerCompteApprenant(c) {
       need(estFormateurDe(c.formation_id));
-      const email = versEmail(c.identifiant); if (D.profils.some((p) => p.email === email)) throw new Error("L'identifiant " + c.identifiant + " existe déjà.");
+      const email = c.email || versEmail(c.identifiant); if (D.profils.some((p) => p.email === email)) throw new Error("Un compte existe déjà avec " + email + ".");
       const id = uid(); D.profils.push({ id, nom: c.nom, prenom: c.prenom, email, telephone: "", role: "apprenant", statut: "valide", mdp_provisoire: true, cree_le: new Date().toISOString() });
       D.membres.push({ formation_id: c.formation_id, user_id: id, role: "apprenant", statut: "valide", cree_le: new Date().toISOString() }); return id;
     },
@@ -343,6 +349,7 @@ function seedDemo() {
   const noms = [["Anli", "Madi"], ["Saïd", "Fatima"], ["Ali", "Nasrine"], ["Soilihi", "Ibrahim"], ["Houmadi", "Zaïnaba"], ["Abdou", "Kamal"], ["Ahmed", "Riziki"], ["Bacar", "Moinécha"], ["Youssouf", "Djamal"], ["Combo", "Hadidja"], ["Attoumani", "Faïz"], ["Mohamed", "Salma"]];
   const apps = noms.map(([n, p]) => P(n, p, "apprenant"));
   const nouveau = P("Assani", "Nourdine", "apprenant");
+  apps[11].email = "salma.mohamed@" + CONFIG.DOMAINE_IDENTIFIANTS; apps[11].mdp_provisoire = true;
   const form = { id: uid(), nom: "AGAE 2e année", organisme: "CCI Mayotte", annee: "2026-2027", description: "Assistant de gestion et d'administration d'entreprise (RNCP 36390)", discord: "https://discord.com/", proprietaire: admin.id, cree_le: now };
   const form2 = { id: uid(), nom: "TP Formateur Professionnel d'Adultes", organisme: "Institut des Élites de Mayotte", annee: "2026-2027", description: "", proprietaire: f2.id, cree_le: now };
   const membres = apps.map((a) => ({ formation_id: form.id, user_id: a.id, role: "apprenant", statut: "valide", cree_le: now }));
@@ -378,7 +385,7 @@ function seedDemo() {
   const ents = ["SARL Mayotte Bureautique", "Cabinet Comptable du Lagon", "Mairie de Mamoudzou", "Pharmacie de Kawéni", "Transit Océan Indien", "Hôtel Le Baobab"];
   apps.forEach((a, i) => dossiers.push({ formation_id: form.id, apprenant_id: a.id, entreprise: ents[i % ents.length], poste: "Assistant(e) de gestion", contrat: i % 3 ? "Apprentissage" : "Contrat de professionnalisation", date_debut: "2026-09-01", date_fin: "2027-08-31", tuteur_nom: "", tuteur_contact: "", alerte: i === 9 ? "alerte" : i === 4 ? "vigilance" : "aucune", notes_internes: "" }));
   return { presences, entretiens, dossiers, profils: [admin, f2, f3, ...apps, nouveau], formations: [form, form2], membres, modules, competences, evaluations: evals, notes, validations, publications, seances,
-    comptesDemo: [{ id: admin.id, label: "Mahamoud — administrateur" }, { id: f2.id, label: "Soifa — formatrice invitée" }, { id: apps[1].id, label: "Fatima — apprenante" }, { id: apps[5].id, label: "Kamal — apprenant" }, { id: nouveau.id, label: "Nourdine — inscrit, en attente" }, { id: f3.id, label: "Nassim — formateur en attente" }] };
+    comptesDemo: [{ id: admin.id, label: "Mahamoud — administrateur" }, { id: f2.id, label: "Soifa — formatrice invitée" }, { id: apps[1].id, label: "Fatima — apprenante" }, { id: apps[5].id, label: "Kamal — apprenant" }, { id: nouveau.id, label: "Nourdine — inscrit, en attente" }, { id: apps[11].id, label: "Salma — compte pas encore activé" }, { id: f3.id, label: "Nassim — formateur en attente" }] };
 }
 
 /* =================================================================
@@ -458,11 +465,11 @@ async function ecranAuth(mode = "connexion", info) {
   const c = h("div", { class: "card" });
   const tabs = h("div", { class: "tabs2" }, h("button", { class: mode === "connexion" ? "on" : "", onclick: () => ecranAuth("connexion") }, "Se connecter"), h("button", { class: mode === "inscription" ? "on" : "", onclick: () => ecranAuth("inscription") }, "Créer mon compte"));
   if (mode === "connexion") {
-    const em = h("input", { type: "text", autocomplete: "username", autocapitalize: "none", placeholder: "identifiant (ex. fatima.said) ou e-mail" }), pw = h("input", { type: "password", autocomplete: "current-password" });
+    const em = h("input", { type: "text", autocomplete: "username", autocapitalize: "none", placeholder: "votre adresse e-mail" }), pw = h("input", { type: "password", autocomplete: "current-password" });
     const b = h("button", { class: "btn p", style: "width:100%;margin-top:14px;padding:11px", onclick: () => act(b, async () => { await api.connexion(em.value.trim(), pw.value); await demarrer(); }, zone) }, "Se connecter");
     pw.addEventListener("keydown", (e) => { if (e.key === "Enter") b.click(); });
-    c.append(h("label", {}, "Identifiant ou adresse e-mail"), em, h("label", {}, "Mot de passe"), pw, b,
-      h("p", { class: "mut", style: "text-align:center" }, h("a", { href: "#", onclick: (e) => { e.preventDefault(); act(null, async () => { if (!em.value || !em.value.includes("@")) throw new Error("Tapez d'abord votre e-mail. Si vous avez un identifiant donné par votre formateur, demandez-lui un nouveau mot de passe."); await api.oubli(em.value.trim()); flash(zone, "Un e-mail pour changer de mot de passe vient d'être envoyé."); }, zone); } }, "Mot de passe oublié ?")));
+    c.append(h("label", {}, "Adresse e-mail"), h("div", { class: "mut", style: "margin:-2px 0 4px" }, "Première connexion ? Utilisez l'identifiant donné par votre formateur."), em, h("label", {}, "Mot de passe"), pw, b,
+      h("p", { class: "mut", style: "text-align:center" }, h("a", { href: "#", onclick: (e) => { e.preventDefault(); act(null, async () => { if (!em.value || !em.value.includes("@")) throw new Error("Tapez d'abord votre adresse e-mail. Si votre espace n'est pas encore activé, demandez un nouveau mot de passe à votre formateur."); await api.oubli(em.value.trim()); flash(zone, "Un e-mail pour changer de mot de passe vient d'être envoyé."); }, zone); } }, "Mot de passe oublié ?")));
   } else {
     const role = h("select", {}, h("option", { value: "apprenant" }, "Je suis apprenant(e)"), h("option", { value: "formateur" }, "Je suis formateur / formatrice"));
     const nom = h("input", { type: "text", autocomplete: "family-name" }), prenom = h("input", { type: "text", autocomplete: "given-name" }), tel = h("input", { type: "tel", autocomplete: "tel" });
@@ -494,6 +501,8 @@ async function demarrer() {
   if (!id) return ecranAuth();
   S.profil = await api.monProfil();
   if (!S.profil) return ecranAuth("connexion", "Profil introuvable : contactez l'administrateur.");
+  const etat = await api.etatEmail();
+  if (S.profil.role === "apprenant" && String(etat.email).endsWith("@" + CONFIG.DOMAINE_IDENTIFIANTS)) return ecranActivation(etat);
   [S.formations, S.adhesions] = await Promise.all([api.formations(), api.mesAdhesions()]);
   const p = S.profil;
   if (p.statut === "refuse") return ecranAttente("Votre compte n'a pas été validé. Contactez votre formateur.");
@@ -511,6 +520,33 @@ async function demarrer() {
   if (await api.doitChangerMdp()) premierMdp();
 }
 
+function ecranActivation(etat) {
+  const app = $app(); app.replaceChildren();
+  const zone = h("div", {}); const c = h("div", { class: "card" });
+  const tete = h("div", { style: "text-align:center;margin-bottom:14px" }, h("img", { class: "authlogo", src: LOGO, alt: "" }), h("h1", {}, "Activez votre espace"), h("div", { class: "mut" }, "Bonjour " + (S.profil.prenom || "") + " ! Une dernière étape avant d'accéder à vos notes et à votre suivi."));
+  const sortir = api.demo ? null : h("p", { class: "mut", style: "text-align:center" }, h("a", { href: "#", onclick: async (e) => { e.preventDefault(); await api.deconnexion(); location.reload(); } }, "Se déconnecter"));
+  if (etat.nouveau) {
+    const b1 = h("button", { class: "btn p", style: "width:100%;padding:11px", onclick: () => act(b1, async () => { if (api.demo) await api.simulerClic(); location.hash = ""; await demarrer(); }, zone) }, api.demo ? "Simuler le clic sur le lien (démo)" : "J'ai cliqué sur le lien");
+    const b2 = h("button", { class: "btn", onclick: () => act(b2, async () => { await api.renvoyerActivation(etat.nouveau); flash(zone, "E-mail renvoyé à " + etat.nouveau + "."); }, zone) }, "Renvoyer l'e-mail");
+    const b3 = h("button", { class: "btn", onclick: () => ecranActivation({ ...etat, nouveau: "" }) }, "Changer d'adresse");
+    c.append(h("div", { style: "font-size:40px;text-align:center" }, "📩"), h("p", {}, "Un e-mail vient d'être envoyé à ", h("b", {}, etat.nouveau), "."),
+      h("p", {}, "Ouvrez-le et cliquez sur le lien « Valider mon adresse ». Votre espace sera alors activé et vous vous connecterez désormais avec cette adresse e-mail."),
+      h("p", { class: "mut" }, "Pas reçu ? Regardez dans les courriers indésirables (spam), ou renvoyez l'e-mail."), b1, h("div", { class: "row", style: "margin-top:10px;justify-content:center" }, b2, b3));
+  } else {
+    const em = h("input", { type: "email", autocomplete: "email", placeholder: "prenom.nom@gmail.com" }), em2 = h("input", { type: "email", autocomplete: "off" });
+    const pw = h("input", { type: "password", autocomplete: "new-password" }), pw2 = h("input", { type: "password", autocomplete: "new-password" });
+    const b = h("button", { class: "btn p", style: "width:100%;margin-top:14px;padding:11px", onclick: () => act(b, async () => {
+      const e = em.value.trim().toLowerCase();
+      if (!/^\S+@\S+\.\S+$/.test(e)) throw new Error("Adresse e-mail invalide."); if (e !== em2.value.trim().toLowerCase()) throw new Error("Les deux adresses e-mail ne sont pas identiques.");
+      if (e.endsWith("@" + CONFIG.DOMAINE_IDENTIFIANTS)) throw new Error("Indiquez votre adresse e-mail personnelle.");
+      if (etat.provisoire) { if (pw.value.length < 6) throw new Error("Le mot de passe doit faire au moins 6 caractères."); if (pw.value !== pw2.value) throw new Error("Les deux mots de passe ne sont pas identiques."); }
+      await api.activer(e, etat.provisoire ? pw.value : null); ecranActivation({ ...(await api.etatEmail()), nouveau: e }); }, zone) }, "Recevoir mon lien d'activation");
+    c.append(h("p", {}, "Indiquez une adresse e-mail que vous consultez : elle vous servira à vous connecter et à récupérer votre mot de passe si vous l'oubliez."),
+      h("label", {}, "Mon adresse e-mail"), em, h("label", {}, "Confirmez l'adresse"), em2,
+      ...(etat.provisoire ? [h("label", {}, "Choisissez votre mot de passe (6 caractères minimum)"), pw, h("label", {}, "Confirmez le mot de passe"), pw2] : []), b);
+  }
+  app.append(barreDemo() || "", h("div", { class: "auth" }, tete, zone, c, sortir));
+}
 async function ecranAttente(txt, proposerFormation) {
   const app = $app(); app.replaceChildren();
   let extra = null;
@@ -590,11 +626,11 @@ function boutonDiscord() {
     h("div", {}, h("b", {}, "💬 Le Discord de la formation"), h("div", { class: "mut" }, "Consignes, échanges, rendus de travaux et votre salon personnel.")),
     h("a", { href: f.discord, target: "_blank", rel: "noopener noreferrer", class: "btn", style: "background:#5865F2;color:#fff;border-color:#5865F2" }, "Ouvrir Discord")) : null;
 }
-function premierMdp() {
+function premierMdp(recup) {
   const pw = h("input", { type: "password", autocomplete: "new-password" }), pw2 = h("input", { type: "password", autocomplete: "new-password" });
   const zone = h("div", {});
-  const md = modal("Choisissez votre mot de passe", h("div", {}, zone,
-    h("p", {}, "Vous vous êtes connecté(e) avec un mot de passe provisoire. Choisissez maintenant votre propre mot de passe (6 caractères minimum) et gardez-le pour vous."),
+  const md = modal(recup ? "Nouveau mot de passe" : "Choisissez votre mot de passe", h("div", {}, zone,
+    h("p", {}, recup ? "Choisissez votre nouveau mot de passe (6 caractères minimum)." : "Vous vous êtes connecté(e) avec un mot de passe provisoire. Choisissez maintenant votre propre mot de passe (6 caractères minimum) et gardez-le pour vous."),
     h("label", {}, "Nouveau mot de passe"), pw, h("label", {}, "Confirmer"), pw2,
     h("div", { style: "margin-top:14px" }, h("button", { class: "btn p", onclick: (e) => act(e.target, async () => {
       if (pw.value.length < 6) throw new Error("6 caractères minimum."); if (pw.value !== pw2.value) throw new Error("Les deux mots de passe ne sont pas identiques.");
@@ -920,7 +956,7 @@ function motDePasse() {
 function messageAcces(r) {
   const f = S.formations.find((x) => x.id === S.fid);
   const adr = api.demo ? "(adresse de l'application)" : location.href.split("#")[0];
-  return `Bonjour ${r.prenom} 👋\n\nVoici ton accès à Élites Suivi, ton espace personnel de formation (${f.nom}) : tes notes, ta moyenne, tes compétences validées et les supports de cours.\n\n🔗 Adresse : ${adr}\n👤 Identifiant : ${r.identifiant}\n🔑 Mot de passe provisoire : ${r.password}\n\nÀ ta première connexion, l'application te demandera de choisir ton propre mot de passe. Garde ces informations pour toi, ne les partage avec personne.` + (okUrl(f.discord) ? `\n\nLes consignes et les échanges continuent sur notre Discord : ${f.discord}` : "");
+  return `Bonjour ${r.prenom} 👋\n\nVoici ton accès à Élites Suivi, ton espace personnel de formation (${f.nom}) : tes notes, ta moyenne, tes compétences validées et les supports de cours.\n\n🔗 Adresse : ${adr}\n👤 Identifiant : ${r.identifiant}\n🔑 Mot de passe provisoire : ${r.password}\n\n` + (r.email ? `Avant de te connecter, ouvre l'e-mail que tu viens de recevoir et clique sur le lien pour valider ton adresse (regarde aussi dans les spams). À ta première connexion, l'application te demandera de choisir ton propre mot de passe.` : `À ta première connexion, l'application te demandera ton adresse e-mail : tu recevras un lien pour activer ton espace. Tu choisiras aussi ton propre mot de passe.`) + ` Garde ces informations pour toi, ne les partage avec personne.` + (okUrl(f.discord) ? `\n\nLes consignes et les échanges continuent sur notre Discord : ${f.discord}` : "");
 }
 function copier(texte, btn) {
   const ok = () => { if (btn) { const t = btn.textContent; btn.textContent = "✓ Copié"; setTimeout(() => btn.textContent = t, 1500); } };
@@ -928,7 +964,7 @@ function copier(texte, btn) {
   function fallback() { const ta = h("textarea", { style: "position:fixed;opacity:0" }, texte); document.body.append(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (e) { } ta.remove(); }
 }
 function panneauCreationComptes() {
-  const ta = h("textarea", { placeholder: "Un apprenant par ligne : Prénom Nom\nFatima Saïd\nKamal Abdou", style: "min-height:150px" });
+  const ta = h("textarea", { placeholder: "Un apprenant par ligne : Prénom Nom ; adresse e-mail\nFatima Saïd ; fatima.said@gmail.com\nKamal Abdou ; kamal976@hotmail.fr", style: "min-height:150px" });
   const res = h("div", {});
   const zone = h("div", {});
   const b = h("button", { class: "btn p", onclick: () => act(b, async () => {
@@ -937,10 +973,12 @@ function panneauCreationComptes() {
     const pris = new Set(Object.values(S.F.P).map((p) => identifiantDe(p.email)));
     const faits = [], erreurs = [];
     for (const l of lignes) {
-      const [prenom, ...reste] = l.split(" "); const nom = reste.join(" ");
+      const [ident, mail = ""] = l.split(";").map((x) => x.trim()); const email = mail.toLowerCase();
+      if (email && !/^\S+@\S+\.\S+$/.test(email)) { erreurs.push(l + " : adresse e-mail invalide"); continue; }
+      const [prenom, ...reste] = ident.split(" "); const nom = reste.join(" ");
       let base = slug(prenom) + (nom ? "." + slug(nom).replace(/-/g, "") : ""); base = base.replace(/-/g, "");
       let id = base, k = 2; while (pris.has(id)) id = base + k++; pris.add(id);
-      const r = { prenom, nom, identifiant: id, password: motDePasse() };
+      const r = { prenom, nom, identifiant: email || id, email, password: motDePasse() };
       try { await api.creerCompteApprenant({ ...r, formation_id: S.fid }); faits.push(r); }
       catch (e) { erreurs.push(l + " : " + traduire(e.message)); }
       await new Promise((ok) => setTimeout(ok, api.demo ? 0 : 1200));
@@ -958,17 +996,17 @@ function panneauCreationComptes() {
     document.querySelectorAll("nav .pill").forEach((p) => p.remove());
   }, zone) }, "Créer les comptes");
   return h("details", { class: "card", open: !S.F.apprenants.length }, h("summary", { style: "cursor:pointer;font-weight:700" }, "+ Créer les comptes des apprenants (identifiant + mot de passe provisoire)"),
-    h("p", { class: "mut" }, "Collez la liste de vos apprenants. Pour chacun, l'application crée un identifiant (prenom.nom) et un mot de passe provisoire, l'inscrit et le valide dans cette formation, puis vous donne un message prêt à envoyer dans son salon Discord personnel."),
+    h("p", { class: "mut" }, "Collez la liste de vos apprenants avec leur adresse e-mail. Chacun reçoit un e-mail « Validez votre adresse » ; vous lui envoyez ensuite son mot de passe provisoire (message prêt à copier). Sans e-mail, l'application crée un identifiant prenom.nom, et l'apprenant renseignera son adresse à sa première connexion."),
     zone, ta, h("div", { style: "margin-top:10px" }, b), res);
 }
 function vueApprenants(main) {
   const A = S.F.apprenants;
   main.append(h("div", { class: "row", style: "justify-content:space-between" }, h("h1", {}, "Apprenants (" + A.length + ")"), h("button", { class: "btn", onclick: exporterCSV }, "⬇ Exporter les notes (Excel)")),
     h("p", { class: "mut" }, "Cliquez sur un apprenant pour ouvrir sa fiche complète : dossier, entretiens, assiduité, notes et compétences."),
-    A.length ? h("div", { class: "tw" }, h("table", {}, h("tr", {}, h("th", {}, "Apprenant"), S.F.modules.map((m) => h("th", { title: m.nom }, m.code || m.nom)), h("th", {}, "Moyenne"), h("th", {}, "Compétences"), h("th", {}, "Assiduité"), h("th", {}, "Suivi")),
+    A.length ? h("div", { class: "tw" }, h("table", {}, h("tr", {}, h("th", {}, "Apprenant"), S.F.modules.map((m) => h("th", { title: m.nom }, m.code || m.nom)), h("th", {}, "Moyenne"), h("th", {}, "Compétences"), h("th", {}, "Assiduité"), h("th", {}, "Suivi"), h("th", {}, "Compte")),
       A.map((a) => { const mg = moyGenerale(a.id); const tc = tauxComp(a.id); const x = assiduite(a.id); const al = ALERTES[dossierDe(a.id).alerte || "aucune"];
         return h("tr", { class: "click", onclick: () => ficheApprenant(a) }, h("td", {}, h("b", {}, nomComplet(a))), S.F.modules.map((m) => { const v = moyModule(m.id, a.id); return h("td", { class: "note " + classeNote(v) }, v == null ? "—" : fmt(v, 1)); }),
-          h("td", { class: "note " + classeNote(mg) }, mg == null ? "—" : fmt(mg)), h("td", { style: "min-width:120px" }, h("div", { class: "bar" }, h("i", { style: `width:${Math.round((tc || 0) * 100)}%` })), h("span", { class: "mut" }, pct(tc))), h("td", { class: "note " + classeTaux(x.taux) }, pct(x.taux)), h("td", {}, h("span", { class: "tag " + al[1] }, al[0]))); }))) : h("div", { class: "card empty" }, "Aucun apprenant validé. Les demandes arrivent dans l'onglet Inscriptions."));
+          h("td", { class: "note " + classeNote(mg) }, mg == null ? "—" : fmt(mg)), h("td", { style: "min-width:120px" }, h("div", { class: "bar" }, h("i", { style: `width:${Math.round((tc || 0) * 100)}%` })), h("span", { class: "mut" }, pct(tc))), h("td", { class: "note " + classeTaux(x.taux) }, pct(x.taux)), h("td", {}, h("span", { class: "tag " + al[1] }, al[0])), h("td", {}, String(a.email).endsWith("@" + CONFIG.DOMAINE_IDENTIFIANTS) ? h("span", { class: "tag t-en_cours", title: "L'apprenant n'a pas encore validé son adresse e-mail" }, "À activer") : h("span", { class: "tag t-acquis", title: a.email }, "Activé"))); }))) : h("div", { class: "card empty" }, "Aucun apprenant validé. Les demandes arrivent dans l'onglet Inscriptions."));
 }
 function ficheApprenant(a) {
   const c = h("div", {}); const d = dossierDe(a.id); const x = assiduite(a.id); const mg = moyGenerale(a.id); const tc = tauxComp(a.id);
@@ -1189,7 +1227,7 @@ async function ouvrirProfil() {
       const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
       const sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
       api = apiSupabase(sb, createClient);
-      sb.auth.onAuthStateChange((ev) => { if (ev === "PASSWORD_RECOVERY") setTimeout(() => { ouvrirProfil().catch(() => { }); }, 300); });
+      sb.auth.onAuthStateChange((ev) => { if (ev === "PASSWORD_RECOVERY") setTimeout(() => premierMdp(true), 600); });
     }
     await demarrer();
   } catch (e) { console.error(e); $app().replaceChildren(h("div", { class: "auth" }, h("div", { class: "msg e" }, "Erreur au démarrage : " + traduire(e.message)))); }
