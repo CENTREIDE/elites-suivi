@@ -234,6 +234,15 @@ function apiSupabase(sb, createClient) {
     async creerSeances(rows) { if (rows.length) await T(sb.from("seances").insert(rows)); },
     async majSeance(id, f) { await T(sb.from("seances").update(f).eq("id", id)); },
     async supprimerSeance(id) { await T(sb.from("seances").delete().eq("id", id)); },
+    async entretiens(fid) { return T(sb.from("entretiens").select("*").eq("formation_id", fid).order("date_entretien", { ascending: false })); },
+    async creerEntretien(e) { await T(sb.from("entretiens").insert(e)); },
+    async majEntretien(id, f) { await T(sb.from("entretiens").update(f).eq("id", id)); },
+    async supprimerEntretien(id) { await T(sb.from("entretiens").delete().eq("id", id)); },
+    async presences(sids) { const q = inn(sb.from("presences").select("*"), "seance_id", sids); return q ? T(q) : []; },
+    async enregistrerPresences(rows) { if (rows.length) await T(sb.from("presences").upsert(rows, { onConflict: "seance_id,apprenant_id" })); },
+    async dossiers(fid) { return T(sb.from("dossiers").select("*").eq("formation_id", fid)); },
+    async enregistrerDossier(r) { await T(sb.from("dossiers").upsert({ ...r, modifie_le: new Date().toISOString() }, { onConflict: "formation_id,apprenant_id" })); },
+    async toutes(table) { return T(sb.from(table).select("*").limit(10000)); },
     async publications(fid) { return T(sb.from("publications").select("*").eq("formation_id", fid).order("cree_le", { ascending: false })); },
     async creerPublication(p) { await T(sb.from("publications").insert({ ...p, auteur: me })); },
     async supprimerPublication(id) { await T(sb.from("publications").delete().eq("id", id)); },
@@ -311,6 +320,15 @@ function apiDemo() {
     async creerSeances(rows) { rows.forEach((r) => { need(estFormateurDe(r.formation_id)); D.seances.push({ id: uid(), formateur_id: me, statut: "prevue", duree: 0, duree_prevue: 0, contenu: "", compte_rendu: "", heure_debut: "", heure_fin: "", date_seance: null, ...r }); }); },
     async majSeance(id, f) { Object.assign(D.seances.find((x) => x.id === id), f); },
     async supprimerSeance(id) { D.seances = D.seances.filter((x) => x.id !== id); },
+    async entretiens(fid) { const p = prof(me); return wait(D.entretiens.filter((e) => e.formation_id === fid && (estFormateurDe(fid) || (e.apprenant_id === me && e.visible_apprenant))).sort((a, b) => b.date_entretien.localeCompare(a.date_entretien))); },
+    async creerEntretien(e) { need(estFormateurDe(e.formation_id)); D.entretiens.push({ id: uid(), auteur: me, cree_le: new Date().toISOString(), ...e }); },
+    async majEntretien(id, f) { Object.assign(D.entretiens.find((x) => x.id === id), f); },
+    async supprimerEntretien(id) { D.entretiens = D.entretiens.filter((x) => x.id !== id); },
+    async presences(sids) { const fs = new Set(D.seances.filter((s) => estFormateurDe(s.formation_id)).map((s) => s.id)); return wait(D.presences.filter((p) => sids.includes(p.seance_id) && (fs.has(p.seance_id) || p.apprenant_id === me))); },
+    async enregistrerPresences(rows) { rows.forEach((r) => { const p = D.presences.find((x) => x.seance_id === r.seance_id && x.apprenant_id === r.apprenant_id); p ? Object.assign(p, r) : D.presences.push({ ...r }); }); },
+    async dossiers(fid) { return wait(estFormateurDe(fid) ? D.dossiers.filter((d) => d.formation_id === fid) : []); },
+    async enregistrerDossier(r) { need(estFormateurDe(r.formation_id)); const d = D.dossiers.find((x) => x.formation_id === r.formation_id && x.apprenant_id === r.apprenant_id); d ? Object.assign(d, r) : D.dossiers.push({ ...r }); },
+    async toutes(table) { return wait(D[table] || []); },
     async publications(fid) { return wait(D.publications.filter((p) => p.formation_id === fid).sort((a, b) => b.cree_le.localeCompare(a.cree_le))); },
     async creerPublication(p) { need(estFormateurDe(p.formation_id)); D.publications.push({ id: uid(), ...p, auteur: me, cree_le: new Date().toISOString() }); },
     async supprimerPublication(id) { D.publications = D.publications.filter((x) => x.id !== id); },
@@ -351,7 +369,15 @@ function seedDemo() {
   [[m16, "M1.6", [["2026-10-15", "13:00", "16:30"], ["2026-10-22", "13:00", "16:30"], ["2026-10-29", "13:00", "16:30"], ["2026-11-19", "13:00", "16:30"], ["2026-12-09", "13:00", "16:30"]]], [ci, "CI", [["2026-11-24", "08:00", "12:00"], ["2026-11-26", "08:00", "12:00"], ["2026-12-01", "08:00", "12:00"], ["2026-12-03", "08:00", "15:30"]]], [m17, "M1.7", [["2026-11-05", "13:00", "16:30"], ["2026-11-12", "13:00", "16:30"]]]].forEach(([mod, code, faites]) => {
     PROGRESSIONS[code].seances.forEach(([t, c, d], i) => { const f = faites[i]; seances.push({ id: uid(), formation_id: form.id, module_id: mod.id, formateur_id: admin.id, ordre: i + 1, titre: t, contenu: c, duree_prevue: d,
       statut: f ? "realisee" : "prevue", date_seance: f ? f[0] : null, heure_debut: f ? f[1] : "", heure_fin: f ? f[2] : "", duree: f ? dureeEntre(f[1], f[2]) - (f[2] === "15:30" ? 1 : 0) : 0, compte_rendu: "" }); }); });
-  return { profils: [admin, f2, f3, ...apps, nouveau], formations: [form, form2], membres, modules, competences, evaluations: evals, notes, validations, publications, seances,
+  const presences = [], entretiens = [], dossiers = [];
+  seances.filter((s) => s.statut === "realisee").forEach((s, k) => apps.forEach((a, i) => { const r = (i * 7 + k * 3) % 23; presences.push({ seance_id: s.id, apprenant_id: a.id, statut: r === 0 ? "absent" : r === 5 ? "retard" : r === 11 && i % 2 ? "excuse" : (i === 9 && k % 3 === 0) ? "absent" : "present", commentaire: "" }); }));
+  const ent = [["positionnement", "2026-10-15", "Entretien de positionnement en début de formation. Bonne motivation, à l'aise à l'oral, peu de pratique d'Excel.", "Prendre en main le tableur avant la fin octobre", "Faire les tutos Excel sur Discord", true]];
+  apps.forEach((a, i) => { entretiens.push({ id: uid(), formation_id: form.id, apprenant_id: a.id, auteur: admin.id, date_entretien: "2026-10-15", type: "positionnement", participants: "Formateur, apprenant", compte_rendu: ent[0][2], objectifs: ent[0][3], actions: ent[0][4], prochain: null, visible_apprenant: true, cree_le: now }); });
+  entretiens.push({ id: uid(), formation_id: form.id, apprenant_id: apps[9].id, auteur: admin.id, date_entretien: "2026-12-04", type: "recadrage", participants: "Formateur, apprenante, tutrice entreprise (téléphone)", compte_rendu: "Absences répétées le jeudi et travaux non rendus. L'apprenante explique des difficultés de transport.", objectifs: "Être présente à toutes les séances de décembre ; rendre l'exercice M1.6", actions: "Point avec la tutrice ; covoiturage proposé par un camarade", prochain: "2026-12-17", visible_apprenant: false, cree_le: now });
+  entretiens.push({ id: uid(), formation_id: form.id, apprenant_id: apps[1].id, auteur: admin.id, date_entretien: "2026-12-02", type: "suivi", participants: "Formateur, apprenante", compte_rendu: "Bonne progression en commerce international, participation active à la mise en situation.", objectifs: "Consolider les Incoterms", actions: "Fiche mémo Incoterms à refaire seule", prochain: "2026-12-16", visible_apprenant: true, cree_le: now });
+  const ents = ["SARL Mayotte Bureautique", "Cabinet Comptable du Lagon", "Mairie de Mamoudzou", "Pharmacie de Kawéni", "Transit Océan Indien", "Hôtel Le Baobab"];
+  apps.forEach((a, i) => dossiers.push({ formation_id: form.id, apprenant_id: a.id, entreprise: ents[i % ents.length], poste: "Assistant(e) de gestion", contrat: i % 3 ? "Apprentissage" : "Contrat de professionnalisation", date_debut: "2026-09-01", date_fin: "2027-08-31", tuteur_nom: "", tuteur_contact: "", alerte: i === 9 ? "alerte" : i === 4 ? "vigilance" : "aucune", notes_internes: "" }));
+  return { presences, entretiens, dossiers, profils: [admin, f2, f3, ...apps, nouveau], formations: [form, form2], membres, modules, competences, evaluations: evals, notes, validations, publications, seances,
     comptesDemo: [{ id: admin.id, label: "Mahamoud — administrateur" }, { id: f2.id, label: "Soifa — formatrice invitée" }, { id: apps[1].id, label: "Fatima — apprenante" }, { id: apps[5].id, label: "Kamal — apprenant" }, { id: nouveau.id, label: "Nourdine — inscrit, en attente" }, { id: f3.id, label: "Nassim — formateur en attente" }] };
 }
 
@@ -364,15 +390,16 @@ const S = { profil: null, formations: [], adhesions: [], fid: null, mode: null, 
 async function chargerFormation(fid) {
   const [modules, competences, membres, publications, seances] = await Promise.all([api.modules(fid), api.competences(fid), api.membres(fid), api.publications(fid), api.seances(fid).catch(() => [])]);
   const evaluations = await api.evaluations(modules.map((m) => m.id));
-  const [notes, validations] = await Promise.all([api.notes(evaluations.map((e) => e.id)), api.validations(competences.map((c) => c.id))]);
+  const [notes, validations, presences, entretiens, dossiers] = await Promise.all([api.notes(evaluations.map((e) => e.id)), api.validations(competences.map((c) => c.id)),
+    api.presences(seances.filter((s) => s.statut === "realisee").map((s) => s.id)).catch(() => []), api.entretiens(fid).catch(() => []), api.dossiers(fid).catch(() => [])]);
   const f = S.formations.find((x) => x.id === fid);
-  const profils = await api.profils([...membres.map((m) => m.user_id), f && f.proprietaire, ...modules.map((m) => m.formateur_id), ...publications.map((p) => p.auteur), api.moi()]);
+  const profils = await api.profils([...membres.map((m) => m.user_id), f && f.proprietaire, ...modules.map((m) => m.formateur_id), ...publications.map((p) => p.auteur), ...entretiens.map((e) => e.auteur), ...seances.map((s) => s.formateur_id), api.moi()]);
   const P = Object.fromEntries(profils.map((p) => [p.id, p]));
   evaluations.forEach((e) => { e.bareme = Number(e.bareme); e.coefficient = Number(e.coefficient); });
   modules.forEach((m) => m.coefficient = Number(m.coefficient));
   notes.forEach((n) => n.valeur = n.valeur == null ? null : Number(n.valeur));
   seances.forEach((s) => { s.duree = Number(s.duree) || 0; s.duree_prevue = Number(s.duree_prevue) || 0; });
-  S.F = { modules, competences, membres, publications, evaluations, notes, validations, P, seances,
+  S.F = { modules, competences, membres, publications, evaluations, notes, validations, P, seances, presences, entretiens, dossiers,
     apprenants: membres.filter((m) => m.role === "apprenant" && m.statut === "valide").map((m) => P[m.user_id]).filter(Boolean).sort((a, b) => nomComplet(a).localeCompare(nomComplet(b))) };
 }
 const noteDe = (eid, aid) => S.F.notes.find((n) => n.evaluation_id === eid && n.apprenant_id === aid);
@@ -521,8 +548,8 @@ async function ouvrirFormation() {
 }
 
 const ONGLETS = {
-  apprenant: [["accueil", "Accueil"], ["notes", "Mes notes"], ["competences", "Mes compétences"], ["progression", "Progression"], ["infos", "Infos & supports"]],
-  formateur: [["accueil", "Vue d'ensemble"], ["inscriptions", "Inscriptions"], ["apprenants", "Apprenants"], ["saisie", "Saisir des notes"], ["grille", "Compétences"], ["seances", "Séances & heures"], ["infos", "Publications"], ["parametres", "Modules & référentiel"]],
+  apprenant: [["accueil", "Accueil"], ["notes", "Mes notes"], ["competences", "Mes compétences"], ["progression", "Progression"], ["suivi", "Mon suivi"], ["infos", "Infos & supports"]],
+  formateur: [["accueil", "Vue d'ensemble"], ["inscriptions", "Inscriptions"], ["apprenants", "Apprenants"], ["saisie", "Saisir des notes"], ["grille", "Compétences"], ["seances", "Séances & heures"], ["presences", "Présences"], ["entretiens", "Entretiens"], ["infos", "Publications"], ["parametres", "Modules & référentiel"]],
 };
 function rendre() {
   const tabs = ONGLETS[S.mode].slice();
@@ -536,7 +563,7 @@ function rendre() {
   const f = S.formations.find((x) => x.id === S.fid);
   main.append(h("div", { class: "mut", style: "margin-bottom:12px" }, [f.nom, f.organisme, f.annee].filter(Boolean).join(" · ")));
   const V = { accueil: S.mode === "apprenant" ? vueAccueilApprenant : vueAccueilFormateur, notes: () => vueNotesApprenant(main, api.moi()), competences: () => vueCompetencesApprenant(main, api.moi()), infos: vueInfos,
-    inscriptions: vueInscriptions, seances: vueSeances, progression: vueProgressionApprenant, apprenants: vueApprenants, saisie: vueSaisie, grille: vueGrille, parametres: vueParametres, admin: vueAdmin };
+    inscriptions: vueInscriptions, seances: vueSeances, progression: vueProgressionApprenant, presences: vuePresences, entretiens: vueEntretiens, suivi: vueSuiviApprenant, apprenants: vueApprenants, saisie: vueSaisie, grille: vueGrille, parametres: vueParametres, admin: vueAdmin };
   V[S.tab](main);
 }
 
@@ -549,7 +576,7 @@ function vueAccueilApprenant(main) {
     h("div", { class: "grid", style: "margin:14px 0" },
       h("div", { class: "kpi" }, h("div", { class: "l" }, "Moyenne générale"), h("div", { class: "v " + classeNote(mg) }, mg == null ? "—" : fmt(mg) + " /20")),
       h("div", { class: "kpi" }, h("div", { class: "l" }, "Compétences acquises"), h("div", { class: "v" }, pct(tc)), h("div", { class: "bar" }, h("i", { style: `width:${Math.round((tc || 0) * 100)}%` }))),
-      h("div", { class: "kpi" }, h("div", { class: "l" }, "Modules"), h("div", { class: "v" }, S.F.modules.length))),
+      h("div", { class: "kpi" }, (() => { const x = assiduite(me); return [h("div", { class: "l" }, "Mon assiduité"), h("div", { class: "v " + classeTaux(x.taux) }, pct(x.taux))]; })())),
     boutonDiscord(),
     h("h2", {}, "Mes dernières notes"),
     dern.length ? h("div", { class: "tw" }, h("table", {}, h("tr", {}, h("th", {}, "Date"), h("th", {}, "Module"), h("th", {}, "Évaluation"), h("th", {}, "Note")),
@@ -739,6 +766,106 @@ function vueSeances(main) {
       : h("div", { class: "card empty" }, "Aucune séance réalisée pour l'instant."));
 }
 
+/* ---------- Suivi individuel : présences, entretiens, dossier ---------- */
+const PRES = { present: ["Présent", "t-acquis"], retard: ["Retard", "t-en_cours"], absent: ["Absent", "t-non_acquis"], excuse: ["Excusé", "t-non_evalue"] };
+const TYPES_ENT = { positionnement: "Positionnement", suivi: "Suivi", bilan: "Bilan", recadrage: "Recadrage", entreprise: "Visite / point entreprise", autre: "Autre" };
+const ALERTES = { aucune: ["RAS", "t-acquis"], vigilance: ["Vigilance", "t-en_cours"], alerte: ["Alerte", "t-non_acquis"] };
+function assiduite(aid, F = S.F) {
+  const real = new Set(F.seances.filter((s) => s.statut === "realisee").map((s) => s.id));
+  const ps = F.presences.filter((p) => p.apprenant_id === aid && real.has(p.seance_id));
+  const c = { present: 0, retard: 0, absent: 0, excuse: 0 }; ps.forEach((p) => c[p.statut]++);
+  const base = c.present + c.retard + c.absent;
+  return { ...c, total: ps.length, taux: base ? (c.present + c.retard) / base : null };
+}
+const classeTaux = (t) => t == null ? "" : t >= 0.9 ? "n-ok" : t >= 0.8 ? "n-mid" : "n-ko";
+const dossierDe = (aid) => S.F.dossiers.find((d) => d.apprenant_id === aid) || {};
+const seanceLib = (s) => { const m = S.F.modules.find((x) => x.id === s.module_id); return dateFr(s.date_seance) + " · " + ((m && (m.code || m.nom)) || "") + (s.heure_debut ? " · " + s.heure_debut + "–" + s.heure_fin : ""); };
+
+function vuePresences(main) {
+  main.append(h("h1", {}, "Présences"), h("p", { class: "mut" }, "Choisissez une séance faite, pointez chaque apprenant, enregistrez. Les séances viennent de l'onglet « Séances & heures »."));
+  const real = S.F.seances.filter((s) => s.statut === "realisee" && s.date_seance).sort((x, y) => y.date_seance.localeCompare(x.date_seance));
+  const A = S.F.apprenants;
+  if (!real.length) return main.append(h("div", { class: "card empty" }, "Aucune séance réalisée. Marquez d'abord une séance comme faite dans « Séances & heures »."));
+  if (!S.sel.pseance || !real.some((s) => s.id === S.sel.pseance)) S.sel.pseance = real[0].id;
+  const s = real.find((x) => x.id === S.sel.pseance);
+  const sel = h("select", { style: "max-width:460px", onchange: (e) => { S.sel.pseance = e.target.value; rendre(); } }, real.map((x) => { const n = S.F.presences.filter((p) => p.seance_id === x.id).length; return h("option", { value: x.id, selected: x.id === s.id }, seanceLib(x) + (n ? "  ✓ pointée" : "")); }));
+  const etat = {}; A.forEach((a) => { const p = S.F.presences.find((q) => q.seance_id === s.id && q.apprenant_id === a.id); etat[a.id] = { statut: p ? p.statut : "present", commentaire: p ? p.commentaire || "" : "", deja: !!p }; });
+  const zone = h("div", {});
+  const lignes = A.map((a) => { const boutons = {}; const cm = h("input", { type: "text", value: etat[a.id].commentaire, placeholder: "Motif, heure d'arrivée…" });
+    const maj = () => Object.entries(boutons).forEach(([k, b]) => { b.className = "btn s" + (etat[a.id].statut === k ? " p" : ""); });
+    Object.keys(PRES).forEach((k) => boutons[k] = h("button", { class: "btn s", onclick: () => { etat[a.id].statut = k; maj(); } }, PRES[k][0])); maj();
+    cm.addEventListener("input", () => etat[a.id].commentaire = cm.value);
+    return h("tr", {}, h("td", {}, h("b", {}, nomComplet(a))), h("td", { style: "white-space:nowrap" }, Object.values(boutons).flatMap((b) => [b, " "])), h("td", {}, cm)); });
+  const save = h("button", { class: "btn p", onclick: () => act(save, async () => { await api.enregistrerPresences(A.map((a) => ({ seance_id: s.id, apprenant_id: a.id, statut: etat[a.id].statut, commentaire: etat[a.id].commentaire.trim(), modifie_le: new Date().toISOString() }))); await ouvrirFormation(); flash(document.querySelector("main"), "Présences enregistrées."); }, zone) }, "Enregistrer les présences");
+  main.append(h("label", {}, "Séance"), sel, zone, h("div", { class: "card", style: "margin-top:12px;padding:0" }, h("div", { style: "padding:12px 16px" }, h("b", {}, s.titre), h("div", { class: "mut" }, seanceLib(s) + " · " + fmtH(s.duree) + (S.F.presences.some((p) => p.seance_id === s.id) ? " · déjà pointée (vous pouvez corriger)" : " · pas encore pointée : tout le monde est « Présent » par défaut"))),
+    A.length ? h("div", { style: "overflow-x:auto" }, h("table", {}, h("tr", {}, h("th", {}, "Apprenant"), h("th", {}, "Présence"), h("th", {}, "Commentaire")), lignes)) : h("div", { class: "empty" }, "Aucun apprenant."), h("div", { class: "sticky-save" }, save)));
+  main.append(h("h2", {}, "Assiduité de la classe"), h("div", { class: "tw" }, h("table", {}, h("tr", {}, ["Apprenant", "Séances pointées", "Absences", "Retards", "Excusées", "Assiduité"].map((t) => h("th", {}, t))),
+    A.map((a) => { const x = assiduite(a.id); return h("tr", { class: "click", onclick: () => ficheApprenant(a) }, h("td", {}, h("b", {}, nomComplet(a))), h("td", {}, x.total), h("td", { class: x.absent ? "n-ko note" : "" }, x.absent), h("td", {}, x.retard), h("td", {}, x.excuse), h("td", { class: "note " + classeTaux(x.taux) }, pct(x.taux))); }))));
+}
+
+function modalEntretien(e, aid) {
+  const n = !e; e = e || { apprenant_id: aid || (S.F.apprenants[0] || {}).id, date_entretien: new Date().toISOString().slice(0, 10), type: "suivi", participants: "", compte_rendu: "", objectifs: "", actions: "", prochain: null, visible_apprenant: false };
+  const ap = h("select", {}, S.F.apprenants.map((a) => h("option", { value: a.id, selected: a.id === e.apprenant_id }, nomComplet(a))));
+  const date = h("input", { type: "date", value: e.date_entretien || "" }), type = h("select", {}, Object.entries(TYPES_ENT).map(([k, v]) => h("option", { value: k, selected: k === e.type }, v)));
+  const part = h("input", { type: "text", value: e.participants || "", placeholder: "Ex. Formateur, apprenant, tuteur entreprise" });
+  const cr = h("textarea", { style: "min-height:110px", placeholder: "Ce qui a été dit, constats, ressenti de l'apprenant…" }, e.compte_rendu || "");
+  const obj = h("textarea", { placeholder: "Objectifs fixés" }, e.objectifs || ""), actn = h("textarea", { placeholder: "Actions à mener, par qui, pour quand" }, e.actions || "");
+  const proch = h("input", { type: "date", value: e.prochain || "" }), vis = h("input", { type: "checkbox", checked: !!e.visible_apprenant });
+  const zone = h("div", {});
+  const md = modal(n ? "Nouvel entretien" : "Entretien", h("div", {}, zone,
+    h("div", { class: "grid", style: "grid-template-columns:2fr 1fr 1fr;gap:10px" }, h("div", {}, h("label", {}, "Apprenant"), ap), h("div", {}, h("label", {}, "Date"), date), h("div", {}, h("label", {}, "Type"), type)),
+    h("label", {}, "Participants"), part, h("label", {}, "Compte rendu"), cr, h("div", { class: "grid", style: "gap:10px" }, h("div", {}, h("label", {}, "Objectifs"), obj), h("div", {}, h("label", {}, "Actions à suivre"), actn)),
+    h("div", { class: "grid", style: "grid-template-columns:1fr 2fr;gap:10px;align-items:end" }, h("div", {}, h("label", {}, "Prochain entretien"), proch), h("label", { style: "display:flex;gap:8px;align-items:center;font-weight:600" }, vis, "Visible par l'apprenant dans « Mon suivi »")),
+    h("div", { class: "row", style: "margin-top:14px" }, h("button", { class: "btn p", onclick: (ev) => act(ev.target, async () => {
+      if (!ap.value) throw new Error("Choisissez l'apprenant."); if (!cr.value.trim()) throw new Error("Écrivez au moins le compte rendu.");
+      const f = { apprenant_id: ap.value, date_entretien: date.value || new Date().toISOString().slice(0, 10), type: type.value, participants: part.value.trim(), compte_rendu: cr.value.trim(), objectifs: obj.value.trim(), actions: actn.value.trim(), prochain: proch.value || null, visible_apprenant: vis.checked };
+      if (n) await api.creerEntretien({ ...f, formation_id: S.fid }); else await api.majEntretien(e.id, f);
+      md.remove(); await ouvrirFormation(); }, zone) }, "Enregistrer"),
+      n ? null : h("button", { class: "btn d", onclick: (ev) => act(ev.target, async () => { if (!confirmer("Supprimer cet entretien ?")) return; await api.supprimerEntretien(e.id); md.remove(); await ouvrirFormation(); }, zone) }, "Supprimer"))));
+}
+function carteEntretien(e, gerer) {
+  const a = S.F.P[e.apprenant_id];
+  return h("div", { class: "card pub", style: "border-left-color:" + (e.type === "recadrage" ? "var(--ko)" : e.type === "positionnement" ? "var(--blue)" : "var(--green)") },
+    h("div", { class: "row", style: "justify-content:space-between" }, h("div", { class: "meta" }, h("b", {}, TYPES_ENT[e.type] || e.type), " · ", dateFr(e.date_entretien), gerer && a ? " · " + nomComplet(a) : "", S.F.P[e.auteur] ? " · par " + nomComplet(S.F.P[e.auteur]) : ""),
+      h("div", {}, gerer ? h("span", { class: "tag " + (e.visible_apprenant ? "t-acquis" : "t-non_evalue") }, e.visible_apprenant ? "Visible apprenant" : "Interne") : null, " ", gerer ? h("button", { class: "btn s", onclick: () => modalEntretien(e) }, "Modifier") : null)),
+    e.participants ? h("div", { class: "mut" }, "Participants : " + e.participants) : null,
+    h("p", { style: "white-space:pre-wrap;margin:6px 0" }, e.compte_rendu),
+    e.objectifs ? h("div", {}, h("b", {}, "Objectifs : "), h("span", { style: "white-space:pre-wrap" }, e.objectifs)) : null,
+    e.actions ? h("div", {}, h("b", {}, "Actions : "), h("span", { style: "white-space:pre-wrap" }, e.actions)) : null,
+    e.prochain ? h("div", { class: "mut", style: "margin-top:4px" }, "📅 Prochain entretien : " + dateFr(e.prochain)) : null);
+}
+function vueEntretiens(main) {
+  const A = S.F.apprenants;
+  const f = h("select", { style: "max-width:320px", onchange: (e) => { S.sel.eap = e.target.value; rendre(); } }, h("option", { value: "" }, "Tous les apprenants"), A.map((a) => h("option", { value: a.id, selected: S.sel.eap === a.id }, nomComplet(a))));
+  const auj = new Date().toISOString().slice(0, 10);
+  const prochains = S.F.entretiens.filter((e) => e.prochain && e.prochain >= auj).sort((x, y) => x.prochain.localeCompare(y.prochain));
+  const sans = A.filter((a) => !S.F.entretiens.some((e) => e.apprenant_id === a.id));
+  const liste = S.F.entretiens.filter((e) => !S.sel.eap || e.apprenant_id === S.sel.eap);
+  main.append(h("div", { class: "row", style: "justify-content:space-between" }, h("h1", {}, "Entretiens"), h("button", { class: "btn p", onclick: () => modalEntretien(null, S.sel.eap) }, "+ Nouvel entretien")),
+    h("p", { class: "mut" }, "Positionnement, suivi, bilan, recadrage, point entreprise. Chaque entretien peut rester interne ou être visible par l'apprenant."),
+    h("div", { class: "grid", style: "margin:12px 0" },
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Entretiens réalisés"), h("div", { class: "v" }, S.F.entretiens.length)),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Rendez-vous à venir"), h("div", { class: "v" }, prochains.length)),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Apprenants jamais reçus"), h("div", { class: "v " + (sans.length ? "n-mid" : "n-ok") }, sans.length))),
+    prochains.length ? h("div", { class: "card" }, h("b", {}, "📅 Prochains entretiens"), h("table", { style: "margin-top:6px" }, prochains.map((e) => h("tr", {}, h("td", { style: "width:110px" }, dateFr(e.prochain)), h("td", {}, nomComplet(S.F.P[e.apprenant_id])), h("td", { class: "mut" }, TYPES_ENT[e.type]))))) : null,
+    sans.length ? h("div", { class: "msg i" }, "Pas encore d'entretien pour : " + sans.map(nomComplet).join(", ")) : null,
+    h("div", { class: "row", style: "margin:10px 0" }, f),
+    liste.length ? h("div", {}, liste.map((e) => carteEntretien(e, true))) : h("div", { class: "card empty" }, "Aucun entretien."));
+}
+function vueSuiviApprenant(main) {
+  const me = api.moi(); const x = assiduite(me);
+  const real = S.F.seances.filter((s) => s.statut === "realisee");
+  const pbs = S.F.presences.filter((p) => p.apprenant_id === me && p.statut !== "present").map((p) => ({ p, s: real.find((s) => s.id === p.seance_id) })).filter((y) => y.s).sort((u, v) => v.s.date_seance.localeCompare(u.s.date_seance));
+  main.append(h("h1", {}, "Mon suivi"),
+    h("div", { class: "grid", style: "margin:12px 0" },
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Mon assiduité"), h("div", { class: "v " + classeTaux(x.taux) }, pct(x.taux))),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Absences"), h("div", { class: "v" }, x.absent), h("div", { class: "mut" }, x.excuse + " excusée(s)")),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Retards"), h("div", { class: "v" }, x.retard))),
+    h("h2", {}, "Mes absences et retards"),
+    pbs.length ? h("div", { class: "tw" }, h("table", {}, pbs.map(({ p, s }) => h("tr", {}, h("td", {}, seanceLib(s)), h("td", {}, h("span", { class: "tag " + PRES[p.statut][1] }, PRES[p.statut][0])), h("td", { class: "mut" }, p.commentaire || ""))))) : h("div", { class: "card empty" }, "Aucune absence ni retard. Bravo !"),
+    h("h2", {}, "Mes entretiens"), S.F.entretiens.length ? h("div", {}, S.F.entretiens.map((e) => carteEntretien(e, false))) : h("div", { class: "card empty" }, "Aucun entretien partagé pour l'instant."));
+}
+
 /* ---------- Vues FORMATEUR ---------- */
 function vueAccueilFormateur(main) {
   const A = S.F.apprenants;
@@ -752,13 +879,24 @@ function vueAccueilFormateur(main) {
       h("div", { class: "kpi" }, h("div", { class: "l" }, "Apprenants"), h("div", { class: "v" }, A.length)),
       h("div", { class: "kpi" }, h("div", { class: "l" }, "Moyenne de la classe"), h("div", { class: "v " + classeNote(mc) }, mc == null ? "—" : fmt(mc) + " /20")),
       h("div", { class: "kpi" }, h("div", { class: "l" }, "Compétences acquises (moyenne)"), h("div", { class: "v" }, tcs.length ? pct(tcs.reduce((a, b) => a + b, 0) / tcs.length) : "—")),
-      h("div", { class: "kpi" }, h("div", { class: "l" }, "Évaluations"), h("div", { class: "v" }, S.F.evaluations.length))),
+      h("div", { class: "kpi" }, (() => { const ts = A.map((a) => assiduite(a.id).taux).filter((t) => t != null); const m = ts.length ? ts.reduce((u, v) => u + v, 0) / ts.length : null; return [h("div", { class: "l" }, "Assiduité moyenne"), h("div", { class: "v " + classeTaux(m) }, pct(m))]; })()),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Entretiens"), h("div", { class: "v" }, S.F.entretiens.length))),
     h("h2", {}, "Moyennes par module"),
     h("div", { class: "tw" }, h("table", {}, h("tr", {}, h("th", {}, "Module"), h("th", {}, "Formateur"), h("th", {}, "Coef."), h("th", {}, "Évaluations"), h("th", {}, "Moyenne classe")),
       S.F.modules.map((m) => { const v = A.map((a) => moyModule(m.id, a.id)).filter((x) => x != null); const mm = v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
         return h("tr", {}, h("td", {}, h("b", {}, m.code || ""), " ", m.nom), h("td", {}, S.F.P[m.formateur_id] ? nomComplet(S.F.P[m.formateur_id]) : "—"), h("td", {}, m.coefficient), h("td", {}, S.F.evaluations.filter((e) => e.module_id === m.id).length), h("td", { class: "note " + classeNote(mm) }, mm == null ? "—" : fmt(mm))); }))),
-    h("h2", {}, "Apprenants à surveiller"), (() => { const bas = A.map((a) => ({ a, m: moyGenerale(a.id) })).filter((x) => x.m != null && x.m < 10).sort((x, y) => x.m - y.m);
-      return bas.length ? h("div", { class: "tw" }, h("table", {}, bas.map(({ a, m }) => h("tr", { class: "click", onclick: () => ficheApprenant(a) }, h("td", {}, nomComplet(a)), h("td", { class: "note n-ko" }, fmt(m) + " /20"))))) : h("div", { class: "card empty" }, "Aucun apprenant sous 10 de moyenne."); })());
+    h("h2", {}, "Apprenants à surveiller"), (() => { const L = aSurveiller(S.F);
+      return L.length ? h("div", { class: "tw" }, h("table", {}, L.map(({ a, raisons }) => h("tr", { class: "click", onclick: () => ficheApprenant(a) }, h("td", {}, h("b", {}, nomComplet(a))), h("td", {}, raisons.map((r) => h("span", { class: "tag " + r[1], style: "margin-right:6px" }, r[0]))))))) : h("div", { class: "card empty" }, "Aucun signal : moyennes, assiduité et alertes au vert."); })());
+}
+function aSurveiller(F) {
+  const old = S.F; S.F = F;
+  try {
+    return F.apprenants.map((a) => { const r = []; const m = moyGenerale(a.id); const x = assiduite(a.id, F); const d = F.dossiers.find((y) => y.apprenant_id === a.id) || {};
+      if (m != null && m < 10) r.push(["Moyenne " + fmt(m, 1), "t-non_acquis"]);
+      if (x.taux != null && x.taux < 0.8) r.push(["Assiduité " + pct(x.taux), "t-non_acquis"]); else if (x.taux != null && x.taux < 0.9) r.push(["Assiduité " + pct(x.taux), "t-en_cours"]);
+      if (d.alerte === "alerte") r.push(["Alerte", "t-non_acquis"]); else if (d.alerte === "vigilance") r.push(["Vigilance", "t-en_cours"]);
+      return { a, raisons: r }; }).filter((y) => y.raisons.length).sort((u, v) => v.raisons.length - u.raisons.length);
+  } finally { S.F = old; }
 }
 function vueInscriptions(main) {
   const att = S.F.membres.filter((m) => m.statut === "en_attente"), autres = S.F.membres.filter((m) => m.statut !== "en_attente");
@@ -826,15 +964,42 @@ function panneauCreationComptes() {
 function vueApprenants(main) {
   const A = S.F.apprenants;
   main.append(h("div", { class: "row", style: "justify-content:space-between" }, h("h1", {}, "Apprenants (" + A.length + ")"), h("button", { class: "btn", onclick: exporterCSV }, "⬇ Exporter les notes (Excel)")),
-    h("p", { class: "mut" }, "Cliquez sur un apprenant pour ouvrir sa fiche : notes et compétences."),
-    A.length ? h("div", { class: "tw" }, h("table", {}, h("tr", {}, h("th", {}, "Apprenant"), S.F.modules.map((m) => h("th", { title: m.nom }, m.code || m.nom)), h("th", {}, "Moyenne"), h("th", {}, "Compétences")),
-      A.map((a) => { const mg = moyGenerale(a.id); const tc = tauxComp(a.id);
+    h("p", { class: "mut" }, "Cliquez sur un apprenant pour ouvrir sa fiche complète : dossier, entretiens, assiduité, notes et compétences."),
+    A.length ? h("div", { class: "tw" }, h("table", {}, h("tr", {}, h("th", {}, "Apprenant"), S.F.modules.map((m) => h("th", { title: m.nom }, m.code || m.nom)), h("th", {}, "Moyenne"), h("th", {}, "Compétences"), h("th", {}, "Assiduité"), h("th", {}, "Suivi")),
+      A.map((a) => { const mg = moyGenerale(a.id); const tc = tauxComp(a.id); const x = assiduite(a.id); const al = ALERTES[dossierDe(a.id).alerte || "aucune"];
         return h("tr", { class: "click", onclick: () => ficheApprenant(a) }, h("td", {}, h("b", {}, nomComplet(a))), S.F.modules.map((m) => { const v = moyModule(m.id, a.id); return h("td", { class: "note " + classeNote(v) }, v == null ? "—" : fmt(v, 1)); }),
-          h("td", { class: "note " + classeNote(mg) }, mg == null ? "—" : fmt(mg)), h("td", { style: "min-width:120px" }, h("div", { class: "bar" }, h("i", { style: `width:${Math.round((tc || 0) * 100)}%` })), h("span", { class: "mut" }, pct(tc)))); }))) : h("div", { class: "card empty" }, "Aucun apprenant validé. Les demandes arrivent dans l'onglet Inscriptions."));
+          h("td", { class: "note " + classeNote(mg) }, mg == null ? "—" : fmt(mg)), h("td", { style: "min-width:120px" }, h("div", { class: "bar" }, h("i", { style: `width:${Math.round((tc || 0) * 100)}%` })), h("span", { class: "mut" }, pct(tc))), h("td", { class: "note " + classeTaux(x.taux) }, pct(x.taux)), h("td", {}, h("span", { class: "tag " + al[1] }, al[0]))); }))) : h("div", { class: "card empty" }, "Aucun apprenant validé. Les demandes arrivent dans l'onglet Inscriptions."));
 }
 function ficheApprenant(a) {
-  const c = h("div", {});
-  c.append(h("p", { class: "mut" }, [identifiantDe(a.email), a.telephone].filter(Boolean).join(" · ")));
+  const c = h("div", {}); const d = dossierDe(a.id); const x = assiduite(a.id); const mg = moyGenerale(a.id); const tc = tauxComp(a.id);
+  const ents = S.F.entretiens.filter((e) => e.apprenant_id === a.id);
+  const al = ALERTES[d.alerte || "aucune"];
+  c.append(h("div", { class: "row", style: "justify-content:space-between" }, h("p", { class: "mut" }, [identifiantDe(a.email), a.telephone].filter(Boolean).join(" · ")), h("span", { class: "tag " + al[1] }, al[0])),
+    h("div", { class: "grid", style: "margin:8px 0 4px" },
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Moyenne"), h("div", { class: "v " + classeNote(mg) }, mg == null ? "—" : fmt(mg))),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Compétences"), h("div", { class: "v" }, pct(tc))),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Assiduité"), h("div", { class: "v " + classeTaux(x.taux) }, pct(x.taux)), h("div", { class: "mut" }, x.absent + " abs. · " + x.retard + " ret. · " + x.excuse + " exc.")),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Entretiens"), h("div", { class: "v" }, ents.length))));
+  // dossier
+  const I = (k, t = "text") => h("input", { type: t, value: d[k] || "" });
+  const F = { entreprise: I("entreprise"), poste: I("poste"), contrat: h("select", {}, ["", "Apprentissage", "Contrat de professionnalisation", "Stage", "Formation continue", "Autre"].map((v) => h("option", { value: v, selected: (d.contrat || "") === v }, v || "—"))),
+    date_debut: I("date_debut", "date"), date_fin: I("date_fin", "date"), tuteur_nom: I("tuteur_nom"), tuteur_contact: I("tuteur_contact"),
+    alerte: h("select", {}, Object.entries(ALERTES).map(([k, v]) => h("option", { value: k, selected: (d.alerte || "aucune") === k }, v[0]))), notes_internes: h("textarea", {}, d.notes_internes || "") };
+  const zd = h("div", {});
+  c.append(h("h2", {}, "Dossier (formateurs uniquement)"), h("div", { class: "card" }, zd,
+    h("div", { class: "grid", style: "gap:10px" }, h("div", {}, h("label", {}, "Entreprise d'accueil"), F.entreprise), h("div", {}, h("label", {}, "Poste"), F.poste), h("div", {}, h("label", {}, "Contrat"), F.contrat)),
+    h("div", { class: "grid", style: "gap:10px" }, h("div", {}, h("label", {}, "Début"), F.date_debut), h("div", {}, h("label", {}, "Fin"), F.date_fin), h("div", {}, h("label", {}, "Tuteur / tutrice"), F.tuteur_nom), h("div", {}, h("label", {}, "Contact du tuteur"), F.tuteur_contact)),
+    h("div", { class: "grid", style: "grid-template-columns:1fr 3fr;gap:10px" }, h("div", {}, h("label", {}, "Niveau d'alerte"), F.alerte), h("div", {}, h("label", {}, "Notes internes"), F.notes_internes)),
+    h("div", { style: "margin-top:10px" }, h("button", { class: "btn p", onclick: (e) => act(e.target, async () => {
+      const r = { formation_id: S.fid, apprenant_id: a.id }; for (const [k, el] of Object.entries(F)) r[k] = (k === "date_debut" || k === "date_fin") ? (el.value || null) : el.value.trim();
+      await api.enregistrerDossier(r); const i = S.F.dossiers.findIndex((y) => y.apprenant_id === a.id); i >= 0 ? S.F.dossiers[i] = { ...S.F.dossiers[i], ...r } : S.F.dossiers.push(r); flash(zd, "Dossier enregistré."); }, zd) }, "Enregistrer le dossier"))));
+  // entretiens
+  c.append(h("div", { class: "row", style: "justify-content:space-between;margin-top:10px" }, h("h2", {}, "Entretiens"), h("button", { class: "btn s p", onclick: () => { document.querySelector(".modal-bg").remove(); modalEntretien(null, a.id); } }, "+ Entretien")),
+    ents.length ? h("div", {}, ents.map((e) => carteEntretien(e, true))) : h("div", { class: "card empty" }, "Aucun entretien."));
+  // assiduite detail
+  const real = S.F.seances.filter((s) => s.statut === "realisee");
+  const pbs = S.F.presences.filter((p) => p.apprenant_id === a.id && p.statut !== "present").map((p) => ({ p, s: real.find((s) => s.id === p.seance_id) })).filter((y) => y.s).sort((u, v) => v.s.date_seance.localeCompare(u.s.date_seance));
+  c.append(h("h2", {}, "Absences et retards"), pbs.length ? h("div", { class: "tw" }, h("table", {}, pbs.map(({ p, s }) => h("tr", {}, h("td", {}, seanceLib(s)), h("td", {}, h("span", { class: "tag " + PRES[p.statut][1] }, PRES[p.statut][0])), h("td", { class: "mut" }, p.commentaire || ""))))) : h("div", { class: "card empty" }, "Aucune absence ni retard enregistré."));
   vueNotesApprenant(c, a.id, "Notes"); vueCompetencesApprenant(c, a.id, "Compétences");
   modal(nomComplet(a), c);
 }
@@ -958,17 +1123,54 @@ function vueParametres(main) {
   }
 }
 async function vueAdmin(main) {
-  main.append(h("h1", {}, "Administration"), h("p", { class: "mut" }, "Validez les comptes formateurs. Un formateur validé peut créer son propre espace de formation."));
-  const zone = h("div", { class: "empty" }, "Chargement…"); main.append(zone);
-  const [att, forms, fos] = await Promise.all([api.profilsEnAttente(), api.formations(), api.formateurs()]);
-  const P = Object.fromEntries(fos.map((p) => [p.id, p]));
-  zone.replaceWith(h("div", {}, h("h2", {}, "Comptes en attente (" + att.length + ")"),
-    att.length ? h("div", { class: "tw" }, h("table", {}, h("tr", {}, ["Nom", "E-mail", "Téléphone", "Profil", "Créé le", ""].map((t) => h("th", {}, t))),
+  main.append(h("h1", {}, "Administration"), h("p", { class: "mut" }, "Vue d'ensemble de toutes les formations et de tous les formateurs de l'Institut."));
+  const zone = h("div", { class: "empty" }, "Chargement des données de toutes les formations…"); main.append(zone);
+  const T = (t) => api.toutes(t).catch(() => []);
+  const [att, forms, profils, membres, modules, seances, evaluations, notes, presences, entretiens, dossiers] = await Promise.all([api.profilsEnAttente(), api.formations(), T("profils"), T("membres"), T("modules"), T("seances"), T("evaluations"), T("notes"), T("presences"), T("entretiens"), T("dossiers")]);
+  const P = Object.fromEntries(profils.map((p) => [p.id, p]));
+  seances.forEach((s) => { s.duree = Number(s.duree) || 0; s.duree_prevue = Number(s.duree_prevue) || 0; });
+  evaluations.forEach((e) => { e.bareme = Number(e.bareme); e.coefficient = Number(e.coefficient); }); modules.forEach((m) => m.coefficient = Number(m.coefficient)); notes.forEach((n) => n.valeur = n.valeur == null ? null : Number(n.valeur));
+  const moisK = new Date().toISOString().slice(0, 7);
+  const real = seances.filter((s) => s.statut === "realisee" && s.date_seance);
+  const FS = forms.map((f) => { const mods = modules.filter((m) => m.formation_id === f.id); const mids = new Set(mods.map((m) => m.id)); const evs = evaluations.filter((e) => mids.has(e.module_id)); const eids = new Set(evs.map((e) => e.id));
+    const ss = seances.filter((s) => s.formation_id === f.id); const sids = new Set(ss.map((s) => s.id));
+    const mb = membres.filter((m) => m.formation_id === f.id);
+    const F = { modules: mods, evaluations: evs, notes: notes.filter((n) => eids.has(n.evaluation_id)), seances: ss, presences: presences.filter((p) => sids.has(p.seance_id)), dossiers: dossiers.filter((d) => d.formation_id === f.id),
+      apprenants: mb.filter((m) => m.role === "apprenant" && m.statut === "valide").map((m) => P[m.user_id]).filter(Boolean), competences: [], validations: [] };
+    const A = F.apprenants; const old = S.F; S.F = F; let moy = null, ass = null;
+    try { const ms = A.map((a) => moyGenerale(a.id)).filter((v) => v != null); moy = ms.length ? ms.reduce((u, v) => u + v, 0) / ms.length : null; const ts = A.map((a) => assiduite(a.id, F).taux).filter((t) => t != null); ass = ts.length ? ts.reduce((u, v) => u + v, 0) / ts.length : null; } finally { S.F = old; }
+    const rs = ss.filter((s) => s.statut === "realisee"); const der = rs.map((s) => s.date_seance).filter(Boolean).sort().pop();
+    return { f, F, A, moy, ass, hr: rs.reduce((t, s) => t + s.duree, 0), hp: ss.reduce((t, s) => t + s.duree_prevue, 0), der, nbEnt: entretiens.filter((e) => e.formation_id === f.id).length, nbForm: new Set([f.proprietaire, ...mb.filter((m) => m.role === "formateur" && m.statut === "valide").map((m) => m.user_id)]).size, alertes: aSurveiller(F) }; });
+  const formateurs = profils.filter((p) => ["formateur", "admin"].includes(p.role) && p.statut === "valide");
+  const apprTotal = new Set(membres.filter((m) => m.role === "apprenant" && m.statut === "valide").map((m) => m.user_id)).size;
+  const hMois = real.filter((s) => s.date_seance.startsWith(moisK)).reduce((t, s) => t + s.duree, 0);
+  const ouvrir = (fid) => { S.fid = fid; S.tab = null; ouvrirFormation(); };
+  const valider = (p, st) => (e) => act(e.target, async () => { await api.majProfil(p.id, { statut: st }); S.tab = "admin"; rendre(); });
+  zone.replaceWith(h("div", {},
+    h("div", { class: "grid", style: "margin:12px 0" },
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Formations"), h("div", { class: "v" }, forms.length)),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Formateurs"), h("div", { class: "v" }, formateurs.length)),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Apprenants"), h("div", { class: "v" }, apprTotal)),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Heures ce mois"), h("div", { class: "v" }, fmtH(hMois)), h("div", { class: "mut" }, nomMois(moisK))),
+      h("div", { class: "kpi" }, h("div", { class: "l" }, "Entretiens ce mois"), h("div", { class: "v" }, entretiens.filter((e) => (e.date_entretien || "").startsWith(moisK)).length))),
+    att.length ? h("div", {}, h("h2", {}, "Comptes à valider (" + att.length + ")"), h("div", { class: "tw" }, h("table", {}, h("tr", {}, ["Nom", "E-mail", "Téléphone", "Profil", "Créé le", ""].map((t) => h("th", {}, t))),
       att.map((p) => h("tr", {}, h("td", {}, h("b", {}, nomComplet(p))), h("td", {}, p.email), h("td", {}, p.telephone || ""), h("td", {}, p.role), h("td", {}, dateFr(p.cree_le)),
-        h("td", {}, h("button", { class: "btn s p", onclick: (e) => act(e.target, async () => { await api.majProfil(p.id, { statut: "valide" }); S.tab = "admin"; rendre(); }) }, "Valider"), " ",
-          h("button", { class: "btn s d", onclick: (e) => act(e.target, async () => { await api.majProfil(p.id, { statut: "refuse" }); S.tab = "admin"; rendre(); }) }, "Refuser")))))) : h("div", { class: "card empty" }, "Aucun compte en attente."),
-    h("h2", {}, "Toutes les formations (" + forms.length + ")"),
-    h("div", { class: "tw" }, h("table", {}, h("tr", {}, ["Formation", "Organisme", "Année", "Responsable"].map((t) => h("th", {}, t))), forms.map((f) => h("tr", {}, h("td", {}, h("b", {}, f.nom)), h("td", {}, f.organisme || ""), h("td", {}, f.annee || ""), h("td", {}, nomComplet(P[f.proprietaire]))))))));
+        h("td", {}, h("button", { class: "btn s p", onclick: valider(p, "valide") }, "Valider"), " ", h("button", { class: "btn s d", onclick: valider(p, "refuse") }, "Refuser"))))))) : null,
+    h("h2", {}, "Formations"), h("p", { class: "mut" }, "Cliquez sur une formation pour l'ouvrir."),
+    h("div", { class: "tw" }, h("table", {}, h("tr", {}, ["Formation", "Responsable", "Formateurs", "Apprenants", "Heures faites", "Dernière séance", "Moyenne", "Assiduité", "Entretiens", "À surveiller"].map((t) => h("th", {}, t))),
+      FS.map((x) => h("tr", { class: "click", onclick: () => ouvrir(x.f.id) }, h("td", {}, h("b", {}, x.f.nom), h("div", { class: "mut" }, [x.f.organisme, x.f.annee].filter(Boolean).join(" · "))), h("td", {}, nomComplet(P[x.f.proprietaire])), h("td", {}, x.nbForm), h("td", {}, x.A.length),
+        h("td", { style: "white-space:nowrap" }, fmtH(x.hr) + (x.hp ? " / " + fmtH(x.hp) : "")), h("td", {}, dateFr(x.der) || "—"), h("td", { class: "note " + classeNote(x.moy) }, x.moy == null ? "—" : fmt(x.moy, 1)),
+        h("td", { class: "note " + classeTaux(x.ass) }, pct(x.ass)), h("td", {}, x.nbEnt), h("td", { class: x.alertes.length ? "note n-ko" : "" }, x.alertes.length))))),
+    h("h2", {}, "Formateurs"),
+    h("div", { class: "tw" }, h("table", {}, h("tr", {}, ["Formateur", "Formations", "Heures " + nomMois(moisK), "Heures total", "Séances faites", "Entretiens", "Dernière activité"].map((t) => h("th", {}, t))),
+      formateurs.map((p) => { const rs = real.filter((s) => s.formateur_id === p.id); const en = entretiens.filter((e) => e.auteur === p.id);
+        const nbF = forms.filter((f) => f.proprietaire === p.id || membres.some((m) => m.formation_id === f.id && m.user_id === p.id && m.role === "formateur" && m.statut === "valide")).length;
+        const der = [...rs.map((s) => s.date_seance), ...en.map((e) => e.date_entretien)].filter(Boolean).sort().pop();
+        return h("tr", {}, h("td", {}, h("b", {}, nomComplet(p)), h("div", { class: "mut" }, p.role === "admin" ? "Administrateur" : p.email)), h("td", {}, nbF), h("td", { style: "font-weight:700" }, fmtH(rs.filter((s) => s.date_seance.startsWith(moisK)).reduce((t, s) => t + s.duree, 0))),
+          h("td", {}, fmtH(rs.reduce((t, s) => t + s.duree, 0))), h("td", {}, rs.length), h("td", {}, en.length), h("td", {}, dateFr(der) || "—")); }))),
+    h("h2", {}, "Apprenants à suivre (toutes formations)"),
+    (() => { const L = FS.flatMap((x) => x.alertes.map((y) => ({ ...y, x }))); return L.length ? h("div", { class: "tw" }, h("table", {}, h("tr", {}, ["Apprenant", "Formation", "Signaux"].map((t) => h("th", {}, t))),
+      L.map(({ a, raisons, x }) => h("tr", { class: "click", onclick: () => ouvrir(x.f.id) }, h("td", {}, h("b", {}, nomComplet(a))), h("td", {}, x.f.nom), h("td", {}, raisons.map((r) => h("span", { class: "tag " + r[1], style: "margin-right:6px" }, r[0]))))))) : h("div", { class: "card empty" }, "Aucun apprenant en difficulté signalé."); })()));
 }
 
 async function ouvrirProfil() {
